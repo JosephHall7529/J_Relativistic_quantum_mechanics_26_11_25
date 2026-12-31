@@ -142,3 +142,7 @@ println(diffraction_angle(54.,.215))
 include("src/SternGerlachLab.jl")
 println(SternGerlachLab.beam(1000.,500.,.035,.05,30e-6))
 println(SternGerlachLab.sequence(pi/2,0.))
+
+# %% 08.7 Compton scattering (keV, radians)
+include("src/ComptonLab.jl")
+println(ComptonLab.scatter(100.,pi/2))

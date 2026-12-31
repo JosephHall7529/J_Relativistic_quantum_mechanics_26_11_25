@@ -1,0 +1,1 @@
+const a=require('node:assert/strict'),f=require('../experiments/stern_gerlach/field3d.js'),c=require('../experiments/compton/experiment.js');a.ok(Math.abs(f.trace(2,1000,500,.035,.05,0,0,1).points.at(-1)[2]-.0004892793005153984)<1e-10);a.ok(Math.abs(c.scatter(100,Math.PI/2).res)<1e-9);a.ok(Math.abs(c.scatter(100,Math.PI).shift-2*c.scatter(100,Math.PI/2).shift)<1e-12);
