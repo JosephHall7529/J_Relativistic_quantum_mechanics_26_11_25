@@ -26,7 +26,7 @@ a{color:#61e5cb}button{font-size:14px;padding:9px 13px}button[aria-pressed=true]
 <details><summary>How the animation works</summary>
 <p>In units ℏ = m = ω = 1, the initial packet is the ground-state Gaussian shifted by x₀ and multiplied by exp(ip₀x). We project it onto 15 Hermite functions and renormalise the retained part. Each coefficient acquires the phase exp[−i(n+½)t]. The bars show the squared magnitudes, which stay constant even as the waves interfere.</p>
 <p>The two-level controls combine √(1−w) ψₐ and √w exp(iφ) ψᵦ. One period T = 2π. After T the density repeats while the complex wavefunction changes sign.</p></details>
-</main><script src="spectrum.js"></script><script src="evolution.js"></script><script>
+<section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="evolution.js">evolution.js</a> · <a style="color:#61e5cb" href="src/SpectrumLab.jl">src/SpectrumLab.jl</a> · <a style="color:#61e5cb" href="Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_21.html">Feynman Lectures III, chapter 21 (theoretical background)</a> · <a style="color:#61e5cb" href="exchange.html">06 · Exchange symmetry</a></p></section></main><script src="spectrum.js"></script><script src="evolution.js"></script><script>
 const $=id=>document.getElementById(id),tau=2*Math.PI
 let pairMode=false,complex=false,model,anim=null
 const controls=[['x0','Position',-3,3,.1,-2],['p0','Momentum',-2,2,.1,1],['a','Level A',0,6,1,0],['b','Level B',0,6,1,1],['weight','B weight (%)',0,100,1,50],['phase','Phase (π)',-1,1,.05,0]]

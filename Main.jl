@@ -67,3 +67,12 @@ initial_packet = oscillator_state(0,motion_grid .+ 2) .* cis.(motion_grid)
 motion_coeffs = project_states(basis15,initial_packet)
 quarter_cycle = evolve_states(basis15,motion_coeffs,π/2)
 println("Quarter-cycle mean position = ", sum(motion_grid .* quarter_cycle.ρ)*step(motion_grid))
+
+# Experiment 06. Joint configuration-space density; evaluate in VSCodium.
+include(joinpath(@__DIR__, "src", "ExchangeLab.jl"))
+using .ExchangeLab
+exchange_grid=range(0,6;length=201)
+for kind in (:distinguishable,:boson,:fermion)
+    rho=pair_density(exchange_grid,1,2,6;kind)
+    println(kind," norm = ",sum(rho)*step(exchange_grid)^2)
+end

@@ -124,3 +124,21 @@ end
     @test evolve_states(basis,c,2π).ψ ≈ -evolve_states(basis,c,0).ψ
     @test isapprox(sum(grid .* evolve_states(basis,c,π/2).ρ)*step(grid),1; atol=1e-5)
 end
+
+include(joinpath(@__DIR__,"..","src","ExchangeLab.jl"))
+using .ExchangeLab
+@testset "Exchange symmetry" begin
+    xs=range(0,6;length=201)
+    for kind in (:distinguishable,:boson,:fermion)
+        @test sum(pair_density(xs,1,2,6;kind))*step(xs)^2 ≈ 1
+    end
+    @test_throws ArgumentError pair_state(1,2,1,1,6;kind=:fermion)
+    @test pair_state(1,1,1,2,6;kind=:fermion)==0
+    A=ComplexF64[1 im; 2 3]
+    for s in (-1,1)
+        B=exchange_project(A,s)
+        @test transpose(B) ≈ s*B
+        @test sum(abs2,B) ≈ 1
+    end
+    @test_throws ArgumentError exchange_project(ones(2,2),-1)
+end

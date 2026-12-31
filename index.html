@@ -23,7 +23,7 @@
 <details><summary>What is being calculated?</summary>
 <p>In units ℏ = m = c = 1, each mode is √(2/L) sin(nπx/L). We combine mode 1 and mode n with amplitudes √(1−w) and √w exp(iφ). Each evolves by exp(−iEt). The graph shows |ψ|².</p>
 <p>For p = nπ/L we use E = p²/2 or E = √(1+p²)−1. The second model applies the square-root dispersion to the Dirichlet box modes. It describes a spinless positive-energy model, without Dirac spinors or antiparticles. T is the relative-phase period 2π/(Eₙ−E₁).</p>
-</details></main>
+</details><section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="src/BoxLab.jl">src/BoxLab.jl</a> · <a style="color:#61e5cb" href="Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_16.html">Feynman Lectures III, chapter 16 (theoretical background)</a> · <a style="color:#61e5cb" href="exchange.html">06 · Exchange symmetry</a></p></section></main>
 <script>
 const $=id=>document.getElementById(id), pi=Math.PI
 const fields=[['L','Width L',2,40,.5,6],['n','Second mode n',2,6,1,2],['w','Mode n weight (%)',0,100,1,50],['phase','Initial phase (π)',-1,1,.05,0]]
