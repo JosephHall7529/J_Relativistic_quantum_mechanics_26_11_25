@@ -1,0 +1,1 @@
+const a=require('node:assert/strict'),m=require('../experiments/stern_gerlach/experiment.js');a.equal(m.beam(0,500,.035,.05,30e-6).z,0);a.ok(Math.abs(m.beam(1000,500,.035,.05,30e-6).z/m.beam(1000,1000,.035,.05,30e-6).z-4)<1e-12);a.ok(Math.abs(m.sequence(Math.PI/2,0).unselected-.5)<1e-12);

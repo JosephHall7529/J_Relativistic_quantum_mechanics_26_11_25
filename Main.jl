@@ -137,3 +137,8 @@ include(joinpath(@__DIR__,"src","DiffractionLab.jl"))
 using .DiffractionLab
 println(electron_wavelength(54.))
 println(diffraction_angle(54.,.215))
+
+# %% 08.6 Stern–Gerlach (SI units)
+include("src/SternGerlachLab.jl")
+println(SternGerlachLab.beam(1000.,500.,.035,.05,30e-6))
+println(SternGerlachLab.sequence(pi/2,0.))
