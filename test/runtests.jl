@@ -83,3 +83,19 @@ using .DoubleLab
         @test abs(last(data.right)-right) < 1e-5
     end
 end
+
+@testset "Potential editor" begin
+    mktemp() do path, io
+        println(io,"x,V,p,sigma")
+        for j in 1:320
+            z = -8+(j-0.5)/16
+            v = (0 <= z < 1 || 2 <= z < 3) ? 2 : 0
+            println(io,"$z,$v,1.483,4")
+        end
+        flush(io)
+        data = replay_csv(path)
+        @test data.ρ ≈ double_run().ρ
+        @test all(0 .<= data.well .<= 1)
+    end
+    @test_throws ArgumentError potential_run(x -> NaN)
+end

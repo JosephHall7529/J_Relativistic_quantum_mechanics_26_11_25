@@ -57,6 +57,27 @@ The Fourier sum is periodic in space with period 2π/Δp. Keep the packet and it
 
 Run test/runtests.jl in Julia and `node test/packet.js` for the browser calculation. Both compare with the exact free Schrödinger density.
 
+## 02D · Interactive potential editor
+
+Open **editor.html** from the repository folder or choose **Draw a potential** in Experiment 02. Keep barrier.js, double.js, landscape.js and editor.js alongside it.
+
+Start with Pair and select Zoom to drawing. Drag the time map to t = 18.75. Erase the second barrier, then alternate Undo and Redo to compare the two densities at the same time. Try Clear to draw a new landscape. Brush width is in position units. Edits change a static potential and replay the experiment from launch.
+
+The editor always measures Right at x ≥ 12, whereas the packet page measures it from the far face of the second barrier (x = 3 for Pair). This lets you compare drawings using a fixed detector boundary. The two pages give the same Pair density, but different finite-time regional probabilities. The region spans −8 ≤ x < 12. The plotted dashed energy is the kinetic energy at the central momentum.
+
+Export CSV writes the 320 cell centres, V, p and sigma. After evaluating Main.jl, use the saved path in VSCodium.
+
+```julia
+data = replay_csv("potential.csv")
+i = argmin(abs.(data.t .- 18.75))
+density_at_time = data.ρ[:,i]
+region_probability = data.well[i]
+# Alternatively supply a function directly.
+hill = potential_run(x -> 1.25 * exp(-(x-2)^2/8))
+```
+
+The Julia density uses the full grid. The browser averages adjacent cells for display. Run `node test/editor.js` for drawing, CSV, probability and density regression checks.
+
 ## 03 · Quantum tunnelling
 
 Open **barrier.html** with barrier.js alongside it. The model uses a stationary Schrödinger beam, so the plotted density is relative to the incident density and can exceed one. The bar shows fractions of incident current. Both exterior regions have zero potential.

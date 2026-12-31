@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict')
+const {evolve,doubleRun}=require('../double.js')
+const {landscape,strokeCells,atCell,csvProfile}=require('../landscape.js')
+const cells=landscape('Clear')
+strokeCells(cells,{j:319,v:-3},{j:0,v:3},0,false)
+assert.equal(atCell(cells,-8),3)
+assert.equal(atCell(cells,11.99),-3)
+assert.equal(atCell(cells,12),0)
+assert.equal(atCell(cells,-9),0)
+assert(cells.every((v,i)=>Math.abs(v-(3-6*i/319))<1e-12))
+strokeCells(cells,{j:0,v:1},{j:5,v:1},3,true)
+assert(cells.slice(0,9).every(v=>v===0))
+const rows=csvProfile(cells,1.483,4).split('\n')
+assert.equal(rows.length,321)
+assert.equal(rows[0],'x,V,p,sigma')
+rows.slice(1).forEach((line,i)=>assert.deepEqual(line.split(',').map(Number),[(i+.5)/16-8,cells[i],1.483,4]))
+for(const profile of [landscape('Pair'),landscape('Well'),landscape('Lattice'),landscape('Hill'),landscape('Clear'),cells]){
+  const m=evolve(1.483,4,x=>atCell(profile,x),-8,12)
+  for(const f of m.frames)assert(Math.abs(f.mass.reduce((a,b)=>a+b)-1)<1e-9)
+  if(profile[128]===2){
+    const original=doubleRun(1.483,4,2,1,1)
+    original.frames.forEach((f,i)=>assert.deepEqual(f.rho,m.frames[i].rho))
+  }
+}
+console.log('Drawing, CSV, 241-frame pair comparison and six norm checks passed')

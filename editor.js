@@ -1,0 +1,166 @@
+const $=id=>document.getElementById(id)
+const field=$('field'),clock=$('clock'),past=[],future=[]
+let cells=landscape('Pair'),model,heat,topDensity,zoom=false,erase=false
+let drag=null,animation=null
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+function canvas(el){
+  const W=el.clientWidth,H=el.clientHeight,d=devicePixelRatio
+  el.width=W*d;el.height=H*d
+  const g=el.getContext('2d')
+  g.scale(d,d);g.font='12px monospace'
+  return {W,H,g}
+}
+function line(g,color,x,y,u,v){
+  g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+}
+function axis(g,W,H,lo,hi){
+  g.fillStyle='#b4c7d7'
+  for(let i=0;i<=4;i++){
+    const x=34+(W-48)*i/4
+    line(g,'#30485b',x,10,x,H-22)
+    g.textAlign='center';g.fillText(lo+(hi-lo)*i/4,x,H-6)
+  }
+  g.textAlign='left'
+}
+function drawField(){
+  const {W,H,g}=canvas(field),Y=v=>10+(3-v)*(H-32)/6
+  axis(g,W,H,-8,12)
+  for(const v of [-3,0,3]){
+    line(g,v?'#30485b':'#adc0d3',34,Y(v),W-14,Y(v))
+    g.fillStyle='#b4c7d7';g.fillText(v,8,Y(v)+4)
+  }
+  const dx=(W-48)/320
+  cells.forEach((v,j)=>{
+    g.fillStyle=v>0?'#42c9b0':'#ad92ff'
+    g.fillRect(34+j*dx,Y(0),dx+.4,Y(v)-Y(0))
+  })
+  g.setLineDash([5,4])
+  const energy=Y((+$('p').value)**2/2)
+  line(g,'#ffc079',34,energy,W-14,energy)
+  $('undo').disabled=!past.length;$('redo').disabled=!future.length
+  $('pv').value=$('p').value;$('sv').value=$('s').value
+  $('bv').value=((2*$('brush').value+1)/16).toFixed(2)
+}
+function mapImage(){
+  const img=document.createElement('canvas')
+  img.width=640;img.height=241
+  const g=img.getContext('2d'),pixels=g.createImageData(640,241)
+  model.frames.forEach(({rho},i)=>{
+    for(let j=0;j<640;j++){
+      const v=Math.sqrt(rho[448+j]/topDensity),k=4*(640*i+j)
+      pixels.data[k]=10+220*v*v;pixels.data[k+1]=22+230*v
+      pixels.data[k+2]=36+185*v;pixels.data[k+3]=255
+    }
+  })
+  g.putImageData(pixels,0,0)
+  return img
+}
+function draw(){
+  const i=+clock.value,{rho,mass}=model.frames[i]
+  $('time').value='t '+(i*.15).toFixed(2)
+  const bars=document.querySelectorAll('#parts i')
+  ;['left','middle','right'].forEach((id,j)=>{
+    $(id).textContent=['Left','Region','Right'][j]+' '+(100*mass[j]).toFixed(2)+'%'
+    bars[j].style.width=100*mass[j]+'%'
+  })
+  const {W,H,g}=canvas($('density')),lo=zoom?-8:-40,hi=zoom?12:40
+  const X=x=>34+(x-lo)*(W-48)/(hi-lo),Y=y=>H-22-(H-34)*y/topDensity
+  axis(g,W,H,lo,hi)
+  g.fillStyle='#ffc07910';g.fillRect(X(-8),10,X(12)-X(-8),H-32)
+  g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12);g.fillText(topDensity.toFixed(2),1,28)
+  const start=768+lo*8,count=(hi-lo)*8
+  g.beginPath()
+  for(let j=start;j<start+count;j++)g.lineTo(X(model.x(j)),Y(rho[j]))
+  g.strokeStyle='#61e5cb';g.lineWidth=2;g.stroke()
+  g.lineTo(X(hi),Y(0));g.lineTo(X(lo),Y(0));g.fillStyle='#61e5cb30';g.fill()
+  const m=canvas($('map'))
+  m.g.drawImage(heat,start-448,0,count,241,34,0,m.W-48,m.H)
+  m.g.fillStyle='#b4c7d7';m.g.fillText('0',4,12);m.g.fillText('36',4,m.H-2)
+  m.g.fillStyle='white';m.g.fillRect(34,i*(m.H-2)/240,m.W-48,2)
+}
+function pause(){
+  cancelAnimationFrame(animation);animation=null;$('play').textContent='Play'
+}
+function solve(){
+  pause();drawField()
+  model=evolve(+$('p').value,+$('s').value,x=>atCell(cells,x),-8,12)
+  topDensity=Math.ceil(20*Math.max(...model.frames.map(f=>Math.max(...f.rho))))/20
+  heat=mapImage();draw()
+  $('status').textContent='Right at t = 36  ·  '+(100*model.frames[240].mass[2]).toFixed(2)+'%'
+}
+function point(e){
+  const box=field.getBoundingClientRect()
+  return {j:clamp(Math.floor(320*(e.clientX-box.left-34)/(box.width-48)),0,319),
+          v:clamp(3-6*(e.clientY-box.top-10)/(box.height-32),-3,3)}
+}
+function edit(e){
+  const pos=point(e)
+  $('pointer').value='x '+((pos.j+.5)/16-8).toFixed(2)+' · V '+(erase?0:pos.v).toFixed(2)
+  if(!drag||drag.id!==e.pointerId)return
+  strokeCells(cells,drag.last,pos,+$('brush').value,erase)
+  drag.last=pos;drawField()
+}
+function remember(previous){
+  past.push(previous);if(past.length>60)past.shift()
+  future.length=0
+}
+field.onpointerdown=e=>{
+  if(drag||e.button!==0)return
+  pause();field.setPointerCapture(e.pointerId)
+  drag={id:e.pointerId,last:point(e),original:cells.slice()}
+  $('status').textContent='Preview · release to update the simulation'
+  edit(e)
+}
+field.onpointermove=edit
+field.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return
+  edit(e);remember(drag.original);drag=null;solve()
+}
+field.onpointercancel=field.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return
+  cells=drag.original;drag=null;solve()
+}
+function tool(remove){
+  erase=remove;$('pen').setAttribute('aria-pressed',!erase);$('eraser').setAttribute('aria-pressed',erase)
+}
+$('pen').onclick=()=>tool(false);$('eraser').onclick=()=>tool(true)
+for(const b of document.querySelectorAll('#presets button'))b.onclick=()=>{
+  remember(cells);cells=landscape(b.textContent);tool(false);solve()
+}
+function restore(from,to){
+  if(!from.length)return
+  to.push(cells);cells=from.pop();solve()
+}
+$('undo').onclick=()=>restore(past,future)
+$('redo').onclick=()=>restore(future,past)
+for(const id of ['p','s']){
+  $(id).oninput=()=>{pause();drawField()}
+  $(id).onchange=solve
+}
+$('brush').oninput=drawField
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom);draw()}
+$('play').onclick=()=>{
+  if(animation!==null)return pause()
+  const initial=+clock.value===240?0:+clock.value,start=performance.now()
+  function tick(now){
+    clock.value=Math.min(240,initial+Math.floor((now-start)/50));draw()
+    if(+clock.value===240)pause();else animation=requestAnimationFrame(tick)
+  }
+  animation=requestAnimationFrame(tick)
+}
+clock.oninput=()=>{pause();draw()}
+$('reset').onclick=()=>{clock.value=0;clock.oninput()}
+const map=$('map')
+function seek(e){
+  const b=map.getBoundingClientRect()
+  clock.value=clamp(Math.round(240*(e.clientY-b.top)/b.height),0,240);clock.oninput()
+}
+map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);seek(e)}
+map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))seek(e)}
+$('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([csvProfile(cells,+$('p').value,+$('s').value)],{type:'text/csv'}))
+  link.download='potential.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+window.onresize=()=>{drawField();draw()}
+solve()
