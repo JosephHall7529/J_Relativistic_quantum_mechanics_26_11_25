@@ -159,3 +159,19 @@ end
     end
     @test_throws ArgumentError spin_pair_state(1,2,1,1,6;S=1,M=0)
 end
+
+include(joinpath(@__DIR__,"..","src","NuclearLab.jl"))
+using .NuclearLab
+@testset "Nuclear laboratory" begin
+    for sign in (-1,1),g in (-2.,0.,2.)
+        a=interacting_pair(;sign,g,K=4,N=40)
+        @test sum(a.rho)*(6/40)^2 ≈ 1
+        @test a.psi ≈ sign*transpose(a.psi)
+        g==0 && @test a.energy ≈ (sign==1 ? 2 : 5)*pi^2/72
+    end
+    @test slater_state([1.,2.,3.],[1,2,3],6.) ≈ -slater_state([2.,1.,3.],[1,2,3],6.)
+    @test allowed_channel(0,1,0) && !allowed_channel(0,1,1)
+    @test deuteron_well(V=1.) === nothing
+    @test deuteron_well().binding > 0
+    @test sum(x.capacity for x in shell_levels(Nmax=2))==20
+end

@@ -82,3 +82,15 @@ conditional=conditional_density(exchange_grid,2.1,1,2,6;kind=:fermion)
 println("Conditional norm = ",sum(conditional)*step(exchange_grid))
 println("Singlet spin vector = ",spin_state(0,0))
 println("Triplet spin vector = ",spin_state(1,0))
+
+# 06D–07B: nuclear laboratory
+include(joinpath(@__DIR__,"src","NuclearLab.jl"))
+using .NuclearLab
+for sign in (-1,1), g in (-4.,0.,4.)
+    result=interacting_pair(;sign,g)
+    println((sign,g,result.energy,result.separation))
+end
+println(slater_state([1.,2.,3.],[1,2,3],6.))
+println(allowed_channel(0,1,0))
+println(deuteron_well().binding)
+println(shell_levels()[1:8])
