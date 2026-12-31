@@ -21,3 +21,14 @@ positive = packet(packet_x,packet_t; p0=momentum, σ=spread, relativistic=true)
 for result in (free, positive)
     println("⟨v⟩ = ", result.speed, "   ⟨x⟩ = ", result.centre)
 end
+
+# Experiment 03. Compare evanescent, threshold and resonant solutions.
+include(joinpath(@__DIR__, "src", "BarrierLab.jl"))
+using .BarrierLab
+height, thickness = 1.0, 2.0
+barrier_x = range(-6, thickness+6; length=1001)
+for energy_in in (0.5, height, height + π^2/(2*thickness^2))
+    beam = scatter_state(energy_in, height, thickness)
+    println("E = ", energy_in, "   R = ", beam.R, "   T = ", beam.T)
+end
+barrier_density = abs2.(scatter_state(0.5, height, thickness).ψ.(barrier_x))

@@ -34,3 +34,23 @@ using .PacketLab
         end
     end
 end
+
+include(joinpath(@__DIR__, "..", "src", "BarrierLab.jl"))
+using .BarrierLab
+@testset "Square barrier" begin
+    @test_throws ArgumentError scatter_state(0,1,2)
+    @test scatter_state(0.5,1,2).T ≈ sech(2)^2
+    @test scatter_state(1,1,2).T ≈ 1/3
+    @test scatter_state(1+π^2/8,1,2).T ≈ 1
+    @test scatter_state(1,0,2).T ≈ 1
+    @test scatter_state(1,2,0).T ≈ 1
+    for E in (0.1, 0.5, 1-1e-9, 1., 1+1e-9, 3.)
+        beam = scatter_state(E,1,2)
+        @test beam.T + beam.R ≈ 1
+        for x in (-1.,0.,1.,2.,3.)
+            h = 1e-6
+            slope = (beam.ψ(x+h)-beam.ψ(x-h))/(2h)
+            @test isapprox(imag(conj(beam.ψ(x))*slope),sqrt(2*E)*beam.T; atol=1e-6)
+        end
+    end
+end

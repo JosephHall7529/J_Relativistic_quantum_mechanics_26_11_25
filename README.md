@@ -33,3 +33,19 @@ In VSCodium evaluate the second section of Main.jl. Compare free.ρ and positive
 The Fourier sum is periodic in space with period 2π/Δp. Keep the packet and its tails well inside one period when extending the time or momentum ranges. Increase modes to enlarge the period. Width and centre readouts describe free-space moments, independent of the visible plot range.
 
 Run test/runtests.jl in Julia and `node test/packet.js` for the browser calculation. Both compare with the exact free Schrödinger density.
+
+## 03 · Quantum tunnelling
+
+Open **barrier.html** with barrier.js alongside it. The model uses a stationary Schrödinger beam, so the plotted density is relative to the incident density and can exceed one. The bar shows fractions of incident current. Both exterior regions have zero potential.
+
+Try the three presets at height V = 1 and width a = 2.
+
+| Energy | Prediction | Transmission |
+| --- | --- | --- |
+| 0.5 | Evanescent solution | sech²(2) ≈ 7.07% |
+| 1 | Linear solution at threshold | 1/3 |
+| 1 + π²/8 | First resonance | 100% |
+
+**Exercise.** In VSCodium evaluate section 03 of Main.jl. Use the complex amplitudes from src/BarrierLab.jl to verify that the transmitted current is constant. Then double the width. Predict the first resonance from E = V + π²/(2a²) and check it against the spectrum. For a connection to Experiment 02, consider how a momentum distribution would sample many points on this curve.
+
+Run test/runtests.jl and `node test/barrier.js` to check the threshold limit, resonances and current conservation. The direct hyperbolic functions are intended for the displayed parameter range. Extremely wide or high barriers may overflow.
