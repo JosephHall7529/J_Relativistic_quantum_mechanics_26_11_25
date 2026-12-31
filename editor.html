@@ -3,7 +3,7 @@
 <title>Potential editor · Quantum laboratory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091622;color:#edf4fa;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 5%}small,output,b{font:14px monospace;color:#61e5cb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:10px 0}p,label{color:#b4c7d7}section{background:#102334;border:1px solid #264056;border-radius:18px;padding:20px;margin:22px 0}.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}canvas{width:100%;height:280px;display:block;margin:10px 0}button{background:#20394f;color:white;border:none;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}#play{background:#61e5cb;color:#091622;min-width:100px}input{accent-color:#61e5cb;width:100%;margin:12px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}#rel{color:#ffc079}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
-</style>
+</style><link rel="stylesheet" href="book.css">
 <style>
 main{padding-top:22px}a{color:#61e5cb}button{font-size:14px;padding:8px 13px}
 button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:#61e5cb;color:#091622}
@@ -17,7 +17,7 @@ canvas{height:150px;touch-action:none;margin:5px 0;cursor:crosshair}
 </style>
 <main>
 <nav class="row"><small>QUANTUM LABORATORY / 02D</small><a href="packet.html">← Packet scattering</a></nav>
-<h1>Draw a potential</h1><a href="#states">Inspect energy levels ↓</a>
+<div class="book-header"><div class="book-nav"><a href="index.html">Contents</a><a href="barrier.html">← 3 Quantum tunnelling</a></div><p class="book-kicker">Chapter 4 · Potentials and stationary eigenstates</p><p>We move from scattering to the spectral problem: a spatial potential and boundary conditions determine the allowed stationary states.</p></div><h1>Draw a potential</h1><a href="#states">Inspect energy levels ↓</a>
 <p>Drag above zero to raise a barrier or below it to dig a well. Release to recalculate at the same time.</p>
 <div class="row tools" id="presets"><button>Pair</button><button>Well</button><button>Lattice</button><button>Hill</button><button>Clear</button></div>
 <section>
@@ -60,5 +60,5 @@ canvas{height:150px;touch-action:none;margin:5px 0;cursor:crosshair}
 <p>The packet starts near x = −20. The editable region spans −8 ≤ x &lt; 12. Outside it V = 0. Right starts at x = 12 here, even when the last barrier ends earlier. The three probabilities cover the full simulation grid, including tails outside the plot. The map shows all 36 time units, with brighter cells for higher density.</p>
 <p>The solver uses ℏ = m = 1 and Crank–Nicolson on [−96,96] with Δx = 1/16 and Δt = 0.025. Each edit starts a new calculation with a static potential. Fine features near the grid spacing may be inaccurate.</p>
 <p>Export CSV, evaluate Main.jl, then run <code>data = replay_csv("potential.csv")</code> with the saved file path. Inspect <code>data.ρ</code> and <code>data.well</code> for density and probability in the editable region.</p>
-</details><section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="editor.js">editor.js</a> · <a style="color:#61e5cb" href="spectrum.js">spectrum.js</a> · <a style="color:#61e5cb" href="src/DoubleLab.jl">src/DoubleLab.jl</a> · <a style="color:#61e5cb" href="src/SpectrumLab.jl">src/SpectrumLab.jl</a> · <a style="color:#61e5cb" href="Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_16.html">Feynman Lectures III, chapter 16 (theoretical background)</a> · <a style="color:#61e5cb" href="exchange.html">06 · Exchange symmetry</a></p></section></main>
+</details><section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="editor.js">editor.js</a> · <a style="color:#61e5cb" href="spectrum.js">spectrum.js</a> · <a style="color:#61e5cb" href="src/DoubleLab.jl">src/DoubleLab.jl</a> · <a style="color:#61e5cb" href="src/SpectrumLab.jl">src/SpectrumLab.jl</a> · <a style="color:#61e5cb" href="Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_16.html">Feynman Lectures III, chapter 16 (theoretical background)</a> · <a style="color:#61e5cb" href="exchange.html">06 · Exchange symmetry</a></p></section><div class="book-transition"><h2>Connection to the next chapter</h2><p>The harmonic oscillator offers a structured spectrum with which to investigate how superpositions evolve in time.</p><div class="book-nav"><a href="index.html">Contents</a><a href="evolution.html">5 Harmonic oscillator dynamics →</a></div></div></main>
 <script src="barrier.js"></script><script src="double.js"></script><script src="landscape.js"></script><script src="spectrum.js"></script><script src="editor.js"></script></html>

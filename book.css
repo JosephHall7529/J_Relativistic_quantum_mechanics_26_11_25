@@ -1,0 +1,10 @@
+/* Shared textbook navigation; experiment styles remain local. */
+.book-header,.book-transition{max-width:76ch;margin:1.6rem auto;padding:1rem 0;border-bottom:1px solid #385064;line-height:1.65}
+.book-header p,.book-transition p{color:#b4c7d7;margin:.65rem 0}
+.book-header a,.book-transition a,.book-contents a{color:#61e5cb}
+.book-kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#9eb4c6}
+.book-nav{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.book-transition{border-top:1px solid #385064;border-bottom:0}
+.book-bridge{border-left:2px solid #61e5cb;padding-left:1rem;color:#b4c7d7;margin:1.4rem 0;line-height:1.65}
+.book-contents li{margin:1rem 0}
+.book-contents p{margin:.25rem 0;color:#b4c7d7}
