@@ -146,3 +146,7 @@ println(SternGerlachLab.sequence(pi/2,0.))
 # %% 08.7 Compton scattering (keV, radians)
 include("src/ComptonLab.jl")
 println(ComptonLab.scatter(100.,pi/2))
+
+# %% Spin-position entanglement (SI units)
+include("src/SpinPositionLab.jl")
+println(SpinPositionLab.state(.1,10e-6,50e-6,1e-6,.5))
