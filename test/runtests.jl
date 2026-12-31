@@ -222,3 +222,9 @@ using .GeigerMarsdenLab
 @test sum(detector_events(1000))==1000
 @test sum(expected_bins(1000))≈1000
 @test angular_fit([30.,60.,90.],sind.([15.,30.,45.]).^(-4)).n≈4
+
+include(joinpath(@__DIR__,"..","src","DiffractionLab.jl"))
+using .DiffractionLab
+@test electron_wavelength(54.)≈.166895 atol=.00001
+@test grating_intensity(diffraction_angle(54.,.215),54.,.215,12)≈1
+@test diffraction_angle(1.,.215)===nothing

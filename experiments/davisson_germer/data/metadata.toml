@@ -1,0 +1,4 @@
+source = "Davisson and Germer, Physical Review 30, 705 (1927), Table I p. 722"
+doi = "10.1103/PhysRev.30.705"
+url = "https://www.if.ufrj.br/~maximo/Lab-1_arquivos/Davisson-Germer_Diffraction-Electrons-1927.pdf#page=18"
+notes = "First six rows only. Equivalent wavelength is calculated by authors. Intensities arbitrary; no uncertainties transcribed. Last angle is an upper bound."

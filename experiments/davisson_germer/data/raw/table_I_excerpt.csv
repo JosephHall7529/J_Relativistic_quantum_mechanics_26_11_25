@@ -1,0 +1,7 @@
+voltage_V,equivalent_wavelength_A,colatitude_deg,angle_qualifier,intensity_arbitrary,beam_background_ratio
+54,1.67,50,equal,1,7
+106,1.19,28,equal,0.4,1.4
+174,0.928,22,equal,2,1.3
+181,0.91,55,equal,0.7,1
+248,0.778,44,equal,1,2.6
+258,0.762,20,less_than,4.5,1.8

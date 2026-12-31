@@ -131,3 +131,9 @@ include(joinpath(@__DIR__,"src","GeigerMarsdenLab.jl"))
 using .GeigerMarsdenLab
 println(detector_events(2000))
 println(expected_bins(2000))
+
+# 08.4 Electron diffraction
+include(joinpath(@__DIR__,"src","DiffractionLab.jl"))
+using .DiffractionLab
+println(electron_wavelength(54.))
+println(diffraction_angle(54.,.215))
