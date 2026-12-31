@@ -1,0 +1,1 @@
+const a=require('node:assert/strict'),{evolve}=require('../experiments/stern_gerlach/spin.js');a.ok(Math.abs(evolve(0,1000,20).p)<1e-12);let r=evolve(.0005,1000,20,20e-6,100000);a.ok(Math.abs(r.norm-1)<1e-9);a.ok(Math.abs(r.p-(1-r.lz))<.01);
