@@ -48,4 +48,21 @@ end
 
 # Projection from the Pluto superposition exercise, including quadrature weight.
 project_states(states::Eigenstates, ψ) = (states.extent/states.N) .* (states.array * ψ)
+
+export oscillator_basis, evolve_states
+function oscillator_basis(x; count=15)
+    1 <= count <= 20 || throw(ArgumentError("Choose 1 to 20 levels"))
+    array = reduce(vcat, [permutedims(oscillator_state(n,x)) for n in 0:count-1])
+    Eigenstates(collect(0.5:1:count),array,count,length(x)*step(x),length(x),"SingleParticle1D")
+end
+
+"""Evolve the normalised projection in a real eigenbasis, with ħ = 1."""
+function evolve_states(states::Eigenstates, coeffs, t)
+    length(coeffs)==states.number || throw(DimensionMismatch("One coefficient per level"))
+    kept = sum(abs2,coeffs)
+    kept > 0 || throw(ArgumentError("Empty projection"))
+    phases = cis.(-t .* states.energies)
+    ψ = transpose(states.array) * (coeffs .* phases ./ sqrt(kept))
+    (; ψ, ρ=abs2.(ψ), kept)
+end
 end

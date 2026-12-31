@@ -119,3 +119,11 @@ The browser uses Sturm counts and inverse iteration. Julia uses LinearAlgebra.ei
 - [Relativistic_Quantum_Mechanics — Eigenstates](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/src/eigenstates.jl) and [single-particle operators](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/src/particle_system/single_particle.jl) supply the data fields, three-point kinetic operator, state-first array and grid normalisation. The adapted constructor counts rows instead of all elements.
 - [Relativistic wave mechanics Pluto notebook](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/pluto/notebooks/Relativistic_Wave_Mechanics.jl) supplies the oscillator, slider_plot layout and projection exercise. The lab uses a relative include path and the standard library. The physical index n starts at zero and maps to Julia row n+1.
 - [Nuclear_Physics — NuclearPhysics.ipynb](https://github.com/JosephHall7529/Nuclear_Physics/blob/ea88245a9fd020a34c1c1f06fb1b81bf6866d592/_notebooks/NuclearPhysics.ipynb) supplies GenerateHermite and the Gaussian-times-polynomial solution. In the adapted recurrence the multiplier uses the current degree ni−2 instead of the requested array length. The normalisation uses n! 2ⁿ for Hermite[n+1]. The check H₂(2) = 14 catches the recurrence error.
+
+## 05 · Oscillator dynamics
+
+Open **evolution.html** with spectrum.js and evolution.js alongside it. This completes the 15-mode Gaussian projection exercise from the original Pluto notebook using the corrected Nuclear_Physics Hermite functions from Experiment 04. We use exact oscillator energies in units ℏ = m = ω = 1.
+
+Press Play. Compare the mean with the classical prediction x₀ cos(t) + p₀ sin(t). Increase both launch parameters and check the retained probability. The plotted state is normalised after truncation. Try Breathing pair and compare t = 0 and T/4. The widths differ even though the level probabilities stay fixed.
+
+In VSCodium evaluate Experiment 04 followed by 05 in Main.jl. Change the final time in evolve_states to 2π and compare the complex wavefunction with its initial projection. Run node test/evolution.js for the equivalent browser calculations.

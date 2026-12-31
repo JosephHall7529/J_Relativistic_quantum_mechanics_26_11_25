@@ -59,3 +59,11 @@ oscillator = solve_states(state_grid, harmonic_oscillator)
 ground = oscillator_state(0, state_grid)
 println("First four oscillator energies = ", oscillator.energies[1:4])
 println("Ground-state overlap² = ", abs2(first(project_states(oscillator,ground))))
+
+# Experiment 05. Project a displaced Gaussian onto the 15 Hermite modes.
+motion_grid = -10.:0.025:10.
+basis15 = oscillator_basis(motion_grid)
+initial_packet = oscillator_state(0,motion_grid .+ 2) .* cis.(motion_grid)
+motion_coeffs = project_states(basis15,initial_packet)
+quarter_cycle = evolve_states(basis15,motion_coeffs,π/2)
+println("Quarter-cycle mean position = ", sum(motion_grid .* quarter_cycle.ρ)*step(motion_grid))

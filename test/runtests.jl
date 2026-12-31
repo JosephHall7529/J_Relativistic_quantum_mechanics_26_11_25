@@ -115,3 +115,12 @@ using .SpectrumLab
     well = solve_states(grid, x -> abs(x-2)<3 ? -2. : 0.)
     @test count(<(0),well.energies)==4
 end
+
+@testset "Oscillator superpositions" begin
+    grid = -10.:0.025:10.
+    basis = oscillator_basis(grid)
+    c = project_states(basis,oscillator_state(0,grid .+ 2) .* cis.(grid))
+    @test sum(abs2,c) > 0.999999
+    @test evolve_states(basis,c,2π).ψ ≈ -evolve_states(basis,c,0).ψ
+    @test isapprox(sum(grid .* evolve_states(basis,c,π/2).ρ)*step(grid),1; atol=1e-5)
+end
