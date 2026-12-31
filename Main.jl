@@ -94,3 +94,12 @@ println(slater_state([1.,2.,3.],[1,2,3],6.))
 println(allowed_channel(0,1,0))
 println(deuteron_well().binding)
 println(shell_levels()[1:8])
+
+# 07C: coupled radial deuteron; evaluate after NuclearLab.
+include(joinpath(@__DIR__,"src","TensorLab.jl"))
+using .TensorLab
+for Vt in (0.,-10.,-20.,-30.)
+    s=coupled_deuteron(;Vt)
+    println((Vt,s.E,s.observables))
+end
+# AV18 = read_av18("path/to/ArgonneWF.csv")

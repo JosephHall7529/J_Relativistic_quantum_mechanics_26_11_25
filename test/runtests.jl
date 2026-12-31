@@ -175,3 +175,16 @@ using .NuclearLab
     @test deuteron_well().binding > 0
     @test sum(x.capacity for x in shell_levels(Nmax=2))==20
 end
+
+include(joinpath(@__DIR__,"..","src","TensorLab.jl"))
+using .TensorLab
+@testset "Tensor coupling" begin
+    a=coupled_deuteron(Vt=0.,N=200)
+    b=coupled_deuteron(Vt=-20.,N=200)
+    @test a.bound && b.bound
+    @test a.observables.PD < 1e-12
+    @test b.observables.PD > 0
+    @test b.E < a.E
+    @test b.observables.norm ≈ 1
+    @test b.observables.PS+b.observables.PD ≈ 1
+end
