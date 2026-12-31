@@ -103,3 +103,10 @@ for Vt in (0.,-10.,-20.,-30.)
     println((Vt,s.E,s.observables))
 end
 # AV18 = read_av18("path/to/ArgonneWF.csv")
+
+# 07D: deterministic multi-objective scan; evaluate after TensorLab.
+include(joinpath(@__DIR__,"src","InverseLab.jl"))
+using .InverseLab
+inverse_scan=scan_potentials()
+println(length(inverse_scan.pareto)," fine nondominated candidates")
+# write_scan(joinpath(@__DIR__,"data","inverse_scan_local.csv"),inverse_scan.pareto)

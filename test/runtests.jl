@@ -188,3 +188,13 @@ using .TensorLab
     @test b.observables.norm ≈ 1
     @test b.observables.PS+b.observables.PD ≈ 1
 end
+
+include(joinpath(@__DIR__,"..","src","InverseLab.jl"))
+using .InverseLab
+@testset "Inverse problem" begin
+    @test halton(1,2)==0.5
+    @test halton(2,2)==0.25
+    @test dominates((0.1,0.2),(0.1,0.3))
+    @test !dominates((0.1,0.3),(0.2,0.2))
+    @test length(pareto_front([(f=(0.1,0.2),),(f=(0.2,0.3),)]))==1
+end
