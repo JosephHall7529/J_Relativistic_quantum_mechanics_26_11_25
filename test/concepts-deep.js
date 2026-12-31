@@ -1,0 +1,1 @@
+const a=require('node:assert/strict'),m=require('../concepts-deep.js');a.equal(m.current(1,2,1)[1],0);let z=m.product(.3,.7);a.ok(Math.abs(z[0]*z[3]-z[1]*z[2])<1e-12);a.ok(m.tensor(0,-20,1.5).every(x=>x===0));a.equal(m.fourier(0,0,.4),1);
