@@ -70,3 +70,16 @@ using .CollisionLab
         @test maximum(abs.(flight.ρ .- gaussian_density.(grid .+ 20,t; p0=1.5,σ=3.))) < 1e-8
     end
 end
+
+include(joinpath(@__DIR__, "..", "src", "DoubleLab.jl"))
+using .DoubleLab
+@testset "Double barrier" begin
+    @test pair_transmission(1.483,2.,1.,1.) > 0.9999
+    @test pair_transmission(1.483,2.,1.,0.) ≈ scatter_state(1.483^2/2,2.,2.).T
+    for (gap,peak,right) in ((1.,.268188,.418050),(1.75,.036558,.029058))
+        data = double_run(; gap)
+        @test maximum(abs.(sum(data.ρ; dims=1).*step(data.x) .- 1)) < 1e-9
+        @test abs(maximum(data.well)-peak) < 1e-5
+        @test abs(last(data.right)-right) < 1e-5
+    end
+end

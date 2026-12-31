@@ -41,3 +41,12 @@ collision_x = -95.9375:0.125:95.9375
 collision_t = 28.0
 snapshot = collision_frame(collision_x, collision_t)
 println("Left / inside / right = ", snapshot.mass, "   predicted T = ", snapshot.transmission)
+
+# Experiment 02C. Evaluate the BarrierLab include first.
+include(joinpath(@__DIR__, "src", "DoubleLab.jl"))
+using .DoubleLab
+for separation in (1.,1.75)
+    run_data = double_run(; gap=separation)
+    println("Gap = ", separation, "   peak occupancy = ", maximum(run_data.well),
+            "   right at t = 36: ", last(run_data.right))
+end

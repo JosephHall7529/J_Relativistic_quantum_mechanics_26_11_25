@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:0;background:#091622;color:#edf4fa;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 5%}small,output,b{font:14px monospace;color:#61e5cb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:10px 0}p,label{color:#b4c7d7}section{background:#102334;border:1px solid #264056;border-radius:18px;padding:20px;margin:22px 0}.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}canvas{width:100%;height:280px;display:block;margin:10px 0}button{background:#20394f;color:white;border:none;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}#play{background:#61e5cb;color:#091622;min-width:100px}input{accent-color:#61e5cb;width:100%;margin:12px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}#rel{color:#ffc079}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
 </style>
 <style>
-main{padding-top:24px}section{margin:14px 0;padding:16px}
+[hidden]{display:none!important}main{padding-top:24px}section{margin:14px 0;padding:16px}
 a{color:#61e5cb}button{padding:9px 14px;font-size:14px}button:hover{background:#36536c}
 button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #61e5cb;color:#61e5cb}
 #plot{height:215px;margin:0}#map{height:145px;cursor:crosshair;touch-action:none}
@@ -17,29 +17,40 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #61e5cb;color:#61e5cb}
 </style>
 <main><nav class="row"><small>QUANTUM LABORATORY / 02</small><a href="index.html">← 01 · Particle in a box</a><a href="barrier.html">03 · Tunnelling →</a></nav>
 <h1>Wave packet scattering</h1>
-<p>Follow a packet into a barrier. Drag through the time map to inspect the interference fringes as the reflected wave meets the incoming one.</p>
-<div class="row" id="presets"><button>Split beam</button><button>Tunnelling</button><button>Resonance</button><button>Free flight</button><a href="free.html">Compare relativistic motion →</a></div>
+<p>Watch a packet build up between two barriers and escape. Compare the resonant and detuned presets at the same incident momentum. Drag through the time map to inspect the interference fringes as the reflected wave meets the incoming one.</p>
+<div class="row" id="presets"><button>Double resonance</button><button>Detuned</button><button>Split beam</button><button>Tunnelling</button><button>Resonance</button><button>Free flight</button><a href="free.html">Compare relativistic motion →</a></div>
 <section>
 <div class="row"><b id="left"></b><b id="inside" style="color:#ffc079"></b><b id="right" style="color:#baa5ff"></b></div>
 <div id="bar"><i style="background:#61e5cb"></i><i style="background:#ffc079"></i><i style="background:#baa5ff"></i></div>
+<label id="zoomLabel" style="justify-content:flex-start"><input type="checkbox" id="zoom" style="width:auto">Barrier close-up</label>
 <canvas id="plot" aria-label="Probability density and dashed free Gaussian reference versus position"></canvas>
-<div class="row"><button id="play">Play</button><button id="reset" aria-label="Rewind to launch">↺</button><input id="clock" type="range" min="0" max="1" step=".001" value=".48" aria-label="Simulation time"><output id="time"></output></div>
+<div class="row"><button id="play">Play</button><button id="reset" aria-label="Rewind to launch">↺</button><input id="clock" type="range" min="0" max="1" step=".001" value=".5" aria-label="Simulation time"><output id="time"></output></div>
 <div class="row"><small>TIME ↓</small><label><input id="ghost" style="width:auto" type="checkbox" checked> Dashed free reference</label></div>
 <canvas id="map" aria-label="Space-time density. Time increases downwards. Use the time slider to inspect any row."></canvas>
+<div id="pairInfo">
+<div class="row"><b id="well" style="color:#ff95c2"></b><small id="peak"></small></div>
+<canvas id="trace" style="height:108px" aria-label="Probability in the gap versus time"></canvas>
+</div>
 <div class="grid" id="controls"></div>
+</section>
+<section id="pairSpectrum">
+<div class="row"><b>Transmission vs momentum</b><small>Dot · p₀</small></div>
+<canvas id="spectrum" style="height:155px" aria-label="Stationary transmission for two barriers and dashed single barrier"></canvas>
+<p>The solid curve shows the pair’s transmission. The dashed curve shows one barrier. A peak below the barrier energy indicates a quasi-bound state. At resonance, successive round trips reinforce the wave in the gap.</p>
 </section>
 <p id="forecast"></p>
 <details><summary>How the packet is built</summary>
-<p>In units ℏ = m = 1, each positive momentum k contributes the stationary solution from Experiment 03, multiplied by exp[−σ²(k−p₀)² + i(20k−k²t/2)]. The amplitudes add before taking the squared modulus. The incoming packet starts near x = −20.</p>
-<p>The three percentages measure probability to the left of, inside and to the right of [0,a] at the selected time. The amber band marks this interval. In free flight it is just a reference region. The dashed curve is the analytic free Gaussian including its tiny negative-momentum tail.</p>
-<p>The map shows the entire run, with brighter colours for higher density. Both views show −40 ≤ x ≤ 40. Percentages integrate over −96 ≤ x ≤ 96. The forecast averages stationary transmission over the incoming momentum probabilities. Slow components can still be near the barrier at the last frame.</p>
+<p>In units ℏ = m = 1, a positive gap activates two identical barriers of width a. The pink region is the gap. Inside includes both barriers and the gap. The time trace counts only the gap. The double-barrier solver evolves a Gaussian using Crank–Nicolson with Δx = 1/16 and Δt = 0.025. Frames are sampled every 0.15. The spectrum uses continuous stationary solutions. Very narrow peaks can fall between plotted samples.</p>
+<p>With the gap control at zero the second barrier is removed. In this single-barrier mode each positive momentum k contributes the stationary solution from Experiment 03, multiplied by exp[−σ²(k−p₀)² + i(20k−k²t/2)]. The amplitudes add before taking the squared modulus. The incoming packet starts near x = −20.</p>
+<p>In single-barrier mode the three percentages measure probability to the left of, inside and to the right of [0,a] at the selected time. The amber band marks this interval. In free flight it is just a reference region. The dashed curve is the analytic free Gaussian including its tiny negative-momentum tail.</p>
+<p>The map shows the entire run, with brighter colours for higher density. At full scale both views show −40 ≤ x ≤ 40. Percentages integrate over −96 ≤ x ≤ 96. The single-barrier forecast averages stationary transmission over the incoming momentum probabilities. Slow components can still be near the barrier at the last frame.</p>
 </details></main>
-<script src="barrier.js"></script><script src="collision.js"></script>
+<script src="barrier.js"></script><script src="collision.js"></script><script src="double.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-const ids=['momentum','spread','height','width']
-const sets=[[1.5,3,1.1,1.25],[1.25,4,1.6,.75],[1.5,4,1.125-Math.PI**2/18,3],[1.5,3,0,1.25]]
-let model,p,s,V,a,anim=null,origin,progress,heat
+const ids=['momentum','spread','height','width','gap']
+const sets=[[1.483,4,2,1,1],[1.483,4,2,1,1.75],[1.5,3,1.1,1.25,0],[1.25,4,1.6,.75,0],[1.5,4,1.125-Math.PI**2/18,3,0],[1.5,3,0,1.25,0]]
+let model,p,s,V,a,gap,edge,anim=null,origin,progress,heat
 const colors=['#61e5cb','#ffc079','#baa5ff']
 const pct=n=>(100*n).toFixed(2)+'%'
 function pause(){cancelAnimationFrame(anim);anim=null;$('play').textContent='Play'}
@@ -57,7 +68,7 @@ function historyImage(){
   for(let j=0;j<320;j++){
    const k=448+2*j,x=model.x(k),idx=4*(row*320+j)
    const f=Math.min(1,Math.sqrt(rho[k]*5))
-   const rgb=x<0?[97,229,203]:x<a?[255,192,121]:[186,165,255]
+   const rgb=x<0?[97,229,203]:x<edge?(x>=a && x<a+gap?[255,149,194]:[255,192,121]):[186,165,255]
    for(let c=0;c<3;c++)img.data[idx+c]=[9,22,34][c]+f*(rgb[c]-[9,22,34][c])
    img.data[idx+3]=255
   }
@@ -65,20 +76,29 @@ function historyImage(){
  g.putImageData(img,0,0)
 }
 function draw(){
- const q=+$('clock').value,t=q*model.end,{rho,mass}=model.frame(t)
+ const raw=+$('clock').value,q=gap?Math.round(raw*240)/240:raw,t=q*model.end,{rho,mass,well}=model.frame(t)
+ if(gap){
+  $('well').textContent='Gap now '+pct(well)
+  graph('trace',model.frames.map(f=>f.well),0,36,q,'#ff95c2',true)
+ }
  $('time').value='t '+t.toFixed(2)
  const bars=document.querySelectorAll('#bar i')
  ;['Left','Inside','Right'].forEach((name,i)=>{
   $(name.toLowerCase()).textContent=name+' '+pct(mass[i])
   bars[i].style.width=100*mass[i]+'%'
  })
- const {ctx:g,W,H}=setup($('plot')),X=x=>W*(x+40)/80
- const top=Math.max(.2,Math.ceil(Math.max(...rho)*10)/10),Y=y=>H-24-(H-51)*y/top
+ const {ctx:g,W,H}=setup($('plot')),zoomed=gap && $('zoom').checked
+ const lo=zoomed?-2:-40,hi=zoomed?edge+2:40,X=x=>W*(x-lo)/(hi-lo)
+ const top=gap?model.top:Math.max(.2,Math.ceil(Math.max(...rho)*10)/10),Y=y=>H-24-(H-51)*y/top
  g.font='12px monospace';g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12)
  g.fillStyle='#ffc07925';g.fillRect(X(0),25,X(a)-X(0),H-49)
+ if(gap){
+  g.fillRect(X(a+gap),25,X(edge)-X(a+gap),H-49)
+  g.fillStyle='#ff95c235';g.fillRect(X(a),25,X(a+gap)-X(a),H-49)
+ }
  g.strokeStyle='#30485b';g.fillStyle='#b4c7d7'
- for(const x of [-40,-20,0,20,40]){
-  g.textAlign=x===-40?'left':x===40?'right':'center'
+ for(const x of (zoomed?[lo,0,edge,hi]:[-40,-20,0,20,40])){
+  g.textAlign=x===lo?'left':x===hi?'right':'center'
   g.fillText(x,X(x),H-6);g.beginPath();g.moveTo(X(x),25);g.lineTo(X(x),Y(0));g.stroke()
  }
  g.textAlign='left'
@@ -87,7 +107,11 @@ function draw(){
  }
  const gradient=g.createLinearGradient(0,0,W,0)
  gradient.addColorStop(0.5,colors[0]);gradient.addColorStop(.5,colors[1])
- gradient.addColorStop(X(a)/W,colors[1]);gradient.addColorStop(X(a)/W,colors[2])
+ if(gap){
+  gradient.addColorStop(X(a)/W,colors[1]);gradient.addColorStop(X(a)/W,'#ff95c2')
+  gradient.addColorStop(X(a+gap)/W,'#ff95c2');gradient.addColorStop(X(a+gap)/W,colors[1])
+ }
+ gradient.addColorStop(X(edge)/W,colors[1]);gradient.addColorStop(X(edge)/W,colors[2])
  g.strokeStyle=gradient;g.lineWidth=2;g.beginPath()
  for(let j=448;j<1088;j++)g.lineTo(X(model.x(j)),Y(rho[j]))
  g.stroke();g.lineTo(W,Y(0));g.lineTo(0,Y(0));g.fillStyle=gradient;g.globalAlpha=.16;g.fill();g.globalAlpha=1
@@ -103,18 +127,53 @@ function draw(){
  const m=setup($('map'))
  m.ctx.drawImage(heat,0,0,m.W,m.H);m.ctx.fillStyle='white';m.ctx.fillRect(0,q*(m.H-2),m.W,2)
 }
+function graph(id,data,min,max,mark,color,auto=false,reference=null){
+ const {ctx:g,W,H}=setup($(id))
+ const top=auto?Math.max(.01,Math.ceil(Math.max(...data)*100)/100):1
+ const X=q=>42+(W-58)*q,Y=y=>H-22-(H-39)*y/top
+ g.font='11px monospace';g.fillStyle='#b4c7d7';g.strokeStyle='#395162'
+ for(const y of [0,top]){
+  g.fillText(Math.round(y*100)+'%',1,Y(y)+3)
+  g.beginPath();g.moveTo(X(0),Y(y));g.lineTo(X(1),Y(y));g.stroke()
+ }
+ g.textAlign='center'
+ for(let i=0;i<=4;i++)g.fillText(+(min+(max-min)*i/4).toFixed(2),X(i/4),H-5)
+ function line(series,ink){
+  g.strokeStyle=ink;g.beginPath()
+  series.forEach((v,j)=>g.lineTo(X(j/(series.length-1)),Y(v)));g.stroke()
+ }
+ if(reference){g.setLineDash([4,4]);line(reference,'#b4c7d7');g.setLineDash([])}
+ g.lineWidth=1.8;line(data,color)
+ g.fillStyle='#ffc079';g.fillRect(X(mark),Y(top),1,Y(0)-Y(top))
+ g.beginPath();g.arc(X(mark),Y(data[Math.round(mark*(data.length-1))]),4,0,2*Math.PI);g.fill()
+}
+function spectrum(){
+ const ks=Array.from({length:2001},(_,i)=>.5+i*.001)
+ graph('spectrum',ks.map(k=>pairT(k,V,a,gap)),.5,2.5,(p-.5)/2,'#61e5cb',false,ks.map(k=>scatter(k*k/2,V,a).T))
+}
 function load(values){
- pause();[p,s,V,a]=values
+ pause();[p,s,V,a,gap]=values;edge=gap?2*a+gap:a
  ids.forEach((id,i)=>{$(id).value=values[i];$(id+'Val').value=values[i].toFixed(3).replace(/0$/,'')})
  document.querySelectorAll('#presets button').forEach((el,i)=>el.setAttribute('aria-pressed',sets[i].every((v,j)=>v===values[j])))
+ $('zoomLabel').hidden=$('pairInfo').hidden=$('pairSpectrum').hidden=!gap
+ if(gap){
+  model=doubleRun(p,s,V,a,gap)
+  model.top=Math.ceil(10*Math.max(...model.frames.map(f=>Math.max(...f.rho))))/10
+  const best=model.frames.reduce((i,f,j)=>f.well>model.frames[i].well?j:i,0)
+  $('peak').textContent='Peak '+pct(model.frames[best].well)+' at t = '+(best*.15).toFixed(2)
+  spectrum()
+  $('forecast').textContent='At p₀, one barrier transmits '+pct(scatter(p*p/2,V,a).T)+' and the pair transmits '+pct(pairT(p,V,a,gap))+'. The packet spans a range of momenta, so its transmitted fraction can differ substantially.'
+ }else{
  model=collision(p,s,V,a)
  $('forecast').textContent='Predicted transmission '+pct(model.transmission)+' for this packet, compared with '+pct(scatter(p*p/2,V,a).T)+' at p₀ alone. '+(V?'Components below the barrier carry '+pct(model.below)+' of the incident probability through it.':'The barrier is off.')
+ }
  historyImage();draw()
 }
 ids.forEach((id,i)=>{
- const [title,min,max,step]=[['Momentum',1,2,.05],['Spread σ',2,4,.25],['Height V',0,3,.001],['Width a',.25,4,.25]][i]
+ const [title,min,max,step]=[['Momentum',1,2,.001],['Spread σ',2,4,.25],['Height V',0,3,.001],['Width a',.25,4,.25],['Gap (0 = single)',0,5,.25]][i]
  $('controls').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+title+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>')
- $(id).oninput=()=>{const values=[p,s,V,a];values[i]=+$(id).value;load(values)}
+ $(id).oninput=()=>{pause();$(id+'Val').value=$(id).value}
+ $(id).onchange=()=>{const values=[p,s,V,a,gap];values[i]=+$(id).value;load(values)}
 })
 document.querySelectorAll('#presets button').forEach((el,i)=>el.onclick=()=>load(sets[i]))
 function tick(now){
@@ -136,5 +195,5 @@ function seek(e){
 }
 $('map').onpointerdown=e=>{$('map').setPointerCapture(e.pointerId);seek(e)}
 $('map').onpointermove=e=>{if($('map').hasPointerCapture(e.pointerId))seek(e)}
-$('ghost').onchange=draw;window.onresize=draw;load(sets[0])
+$('zoom').onchange=$('ghost').onchange=draw;window.onresize=()=>{draw();if(gap)spectrum()};load(sets[0])
 </script></html>

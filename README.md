@@ -22,12 +22,22 @@ In natural units ℏ = m = c = 1, use normalised Dirichlet sine modes on [0,L] w
 
 ## 02 · Wave packet scattering
 
-Open **packet.html** beside collision.js and barrier.js. The first view pauses at the collision. Press ↺ and Play for the full trajectory. Drag vertically on the map to inspect a time slice. The dashed curve shows how the packet would move freely.
+Open **packet.html** beside collision.js, double.js and barrier.js. The first view pauses at the collision. Press ↺ and Play for the full trajectory. Drag vertically on the map to inspect a time slice. The dashed curve shows how the packet would move freely.
 
+- **Double resonance** starts with two identical barriers (V = 2, a = 1) separated by 1. Select *Barrier close-up* and drag down the time map to inspect the density building up and leaking away. The pink trace measures probability in the gap alone. Inside includes the two barriers as well.
+- **Detuned** changes only the separation to 1.75. Compare the peak gap probability and the transmission spectrum. Return the gap slider to zero to switch off the second barrier.
 - **Split beam** sends about 55% through the barrier. Compare the late right-hand probability with the prediction.
 - **Tunnelling** isolates transmission from energies below the barrier to within 0.001 percentage points of incident probability.
 - **Resonance** sets the central momentum for perfect transmission. Why does the packet still reflect? Reduce σ and compare.
 - **Free flight** removes the potential. The colours still mark the three integration regions.
+
+### Two barriers
+
+The packet evolves with a Crank–Nicolson finite-difference solver on [−96,96], with zero exterior values, Δx = 1/16, Δt = 0.025 and snapshots every 0.15 through t = 36. The separate continuous stationary spectrum uses T₂ = |t²/(1 − r² exp(2ikL))|² for gap L and face-referenced amplitudes. Repeated reflections reinforce each other when the round-trip phase is a multiple of 2π. The resonance is a leaking quasi-bound state. A narrow resonance can transmit nearly all of a monochromatic beam yet only a fraction of a packet.
+
+For a convergence exercise run the final section of Main.jl. Compare double_run() with double_run(dx=1/32, dt=0.0125, steps=2880, stride=12). Check the gap peak and the probability on the right at t = 36. This finite-time measurement need not equal asymptotic transmission. Run node test/double.js to check the JavaScript solver.
+
+### Single barrier
 
 The browser sums positive momenta in steps of 0.025 through 4 with the stationary solutions from Experiment 03. The incident momentum amplitude is proportional to exp[−σ²(k−p₀)²]. The position view crops the integration grid. At finite times left and right probabilities include any incident or delayed components. The forecast sums transmission weighted by momentum probabilities, independently of time.
 
