@@ -19,3 +19,17 @@ The Julia module evolves complex amplitudes. The independent browser implementat
 ### Model
 
 In natural units ℏ = m = c = 1, use normalised Dirichlet sine modes on [0,L] with momenta of magnitude nπ/L. The two Hamiltonians have eigenvalues p²/2 and √(1+p²)−1. The latter is the spectral square root built from the Dirichlet Laplacian, with rest energy removed. This is a spinless positive-energy comparison. It does not impose Dirac boundary conditions or model pair creation.
+
+## 02 · Free Gaussian packet
+
+Open **packet.html** beside packet.js or follow the link from Experiment 01. Press Play to compare the motion of two identical initial packets. Change the sliders while paused to compare at fixed time.
+
+1. Choose p₀ = 0 and σ = 1. Predict which packet will be wider at t = 10.
+2. Set p₀ = 1.5 and σ = 2. Compare the displayed relativistic mean velocity with the group velocity at p₀. Why are they slightly different?
+3. Reverse p₀. The densities should reflect about x = 0.
+
+In VSCodium evaluate the second section of Main.jl. Compare free.ρ and positive.ρ on packet_x. Try changing the dispersion and its derivative together in src/PacketLab.jl. The browser uses its own implementation in packet.js.
+
+The Fourier sum is periodic in space with period 2π/Δp. Keep the packet and its tails well inside one period when extending the time or momentum ranges. Increase modes to enlarge the period. Width and centre readouts describe free-space moments, independent of the visible plot range.
+
+Run test/runtests.jl in Julia and `node test/packet.js` for the browser calculation. Both compare with the exact free Schrödinger density.

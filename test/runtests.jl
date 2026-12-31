@@ -14,3 +14,23 @@ for L in (2., 30.), n in 2:6, relativistic in (true,false)
     @test ρ(T) ≈ ρ(0)
     @test ρ(T/3,1) ≈ ρ(0,1)
 end
+
+include(joinpath(@__DIR__, "..", "src", "PacketLab.jl"))
+using .PacketLab
+@testset "Free Gaussian packet" begin
+    grid = range(-48,48; length=1201)
+    for (p0, σ, t) in ((1.5,2.,0.), (-2.,1.,10.), (0.,4.,5.))
+        s = packet(grid,t; p0, σ)
+        r = packet(grid,t; p0, σ, relativistic=true)
+        @test maximum(abs.(s.ρ .- gaussian_density.(grid,t; p0, σ))) < 1e-7
+        @test abs(r.speed) < 1
+        @test isapprox(s.speed,p0; atol=1e-12)
+        for a in (s,r)
+            @test isapprox(sum(a.ρ)*step(grid),1; atol=1e-6)
+            @test isapprox(sum(grid .* a.ρ)*step(grid),a.centre; atol=1e-5)
+        end
+        if t == 0
+            @test s.ψ ≈ r.ψ
+        end
+    end
+end
