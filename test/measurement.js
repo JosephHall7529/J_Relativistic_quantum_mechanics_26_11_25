@@ -1,0 +1,1 @@
+const a=require('node:assert/strict'),{measure}=require('../measurement.js');a.ok(Math.abs(measure(0,0,0).p-1)<1e-12);a.ok(Math.abs(measure(0,0,Math.PI/2).p-.5)<1e-12);a.ok(measure(Math.PI/2,Math.PI,Math.PI/2).p<1e-12);
