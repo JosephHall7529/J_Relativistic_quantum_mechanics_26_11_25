@@ -125,3 +125,9 @@ using .ScatteringLab
 println(coulomb_angle(1.,1.,1.))
 println(scattering_length(36.,2.))
 println(swave_cross_section(0.2,36.,2.))
+
+# 08.3 Historical experiment
+include(joinpath(@__DIR__,"src","GeigerMarsdenLab.jl"))
+using .GeigerMarsdenLab
+println(detector_events(2000))
+println(expected_bins(2000))

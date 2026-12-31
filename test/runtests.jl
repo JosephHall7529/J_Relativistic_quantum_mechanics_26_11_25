@@ -216,3 +216,9 @@ using .ScatteringLab
     @test swave_cross_section(.2,0.,2.)≈0 atol=1e-12
     @test isapprox(swave_cross_section(.0001,36.,2.),4pi*scattering_length(36.,2.)^2;rtol=1e-5)
 end
+
+include(joinpath(@__DIR__,"..","src","GeigerMarsdenLab.jl"))
+using .GeigerMarsdenLab
+@test sum(detector_events(1000))==1000
+@test sum(expected_bins(1000))≈1000
+@test angular_fit([30.,60.,90.],sind.([15.,30.,45.]).^(-4)).n≈4

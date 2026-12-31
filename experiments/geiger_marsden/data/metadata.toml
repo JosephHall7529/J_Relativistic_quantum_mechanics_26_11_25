@@ -1,0 +1,4 @@
+title = "Geiger and Marsden, 1913, Table II, p. 610"
+source = "https://www.nssp.uni-saarland.de/lehre/Vorlesung/Kernphysik_SS19/History/Papers/Geiger_Marsden.pdf#page=7"
+quantity = "Published corrected scintillation counts, not raw events"
+notes = "Series I and II have separate normalizations. Missing silver at 5 degrees is blank. No uncertainties supplied. Only angle and count columns transcribed; final two rows cross-checked against IOP historical reproduction."
