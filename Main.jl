@@ -118,3 +118,10 @@ constraint_benchmark=benchmark_constraint()
 for (method,result) in constraint_benchmark
     println((method,result.calls,length(result.rows),result.elapsed))
 end
+
+# 08: scattering foundations
+include(joinpath(@__DIR__,"src","ScatteringLab.jl"))
+using .ScatteringLab
+println(coulomb_angle(1.,1.,1.))
+println(scattering_length(36.,2.))
+println(swave_cross_section(0.2,36.,2.))

@@ -207,3 +207,12 @@ using .PhysicsInformedLab
     @test abs(a.solution.s.E+2.224566)<1e-5
     @test a.solution.G[1]<0
 end
+
+include(joinpath(@__DIR__,"..","src","ScatteringLab.jl"))
+using .ScatteringLab
+@testset "Scattering foundations" begin
+    @test coulomb_angle(0.,1.,1.)≈pi
+    @test abs(coulomb_trajectory(1.,1.,1.).energy-1)<1e-4
+    @test swave_cross_section(.2,0.,2.)≈0 atol=1e-12
+    @test isapprox(swave_cross_section(.0001,36.,2.),4pi*scattering_length(36.,2.)^2;rtol=1e-5)
+end
