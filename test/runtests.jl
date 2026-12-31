@@ -54,3 +54,19 @@ using .BarrierLab
         end
     end
 end
+
+include(joinpath(@__DIR__, "..", "src", "CollisionLab.jl"))
+using .CollisionLab
+@testset "Packet scattering" begin
+    grid = -95.9375:0.125:95.9375
+    for t in (0., 14., 28.)
+        frame = collision_frame(grid,t)
+        @test isapprox(sum(frame.mass),1; atol=1e-6)
+        @test isapprox(frame.transmission,0.54913591245; atol=1e-8)
+        if t == 28
+            @test abs(frame.mass[3]-frame.transmission) < 1e-4
+        end
+        flight = collision_frame(grid,t; V=0.)
+        @test maximum(abs.(flight.ρ .- gaussian_density.(grid .+ 20,t; p0=1.5,σ=3.))) < 1e-8
+    end
+end

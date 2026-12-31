@@ -20,9 +20,22 @@ The Julia module evolves complex amplitudes. The independent browser implementat
 
 In natural units ℏ = m = c = 1, use normalised Dirichlet sine modes on [0,L] with momenta of magnitude nπ/L. The two Hamiltonians have eigenvalues p²/2 and √(1+p²)−1. The latter is the spectral square root built from the Dirichlet Laplacian, with rest energy removed. This is a spinless positive-energy comparison. It does not impose Dirac boundary conditions or model pair creation.
 
-## 02 · Free Gaussian packet
+## 02 · Wave packet scattering
 
-Open **packet.html** beside packet.js or follow the link from Experiment 01. Press Play to compare the motion of two identical initial packets. Change the sliders while paused to compare at fixed time.
+Open **packet.html** beside collision.js and barrier.js. The first view pauses at the collision. Press ↺ and Play for the full trajectory. Drag vertically on the map to inspect a time slice. The dashed curve shows how the packet would move freely.
+
+- **Split beam** sends about 55% through the barrier. Compare the late right-hand probability with the prediction.
+- **Tunnelling** isolates transmission from energies below the barrier to within 0.001 percentage points of incident probability.
+- **Resonance** sets the central momentum for perfect transmission. Why does the packet still reflect? Reduce σ and compare.
+- **Free flight** removes the potential. The colours still mark the three integration regions.
+
+The browser sums positive momenta in steps of 0.025 through 4 with the stationary solutions from Experiment 03. The incident momentum amplitude is proportional to exp[−σ²(k−p₀)²]. The position view crops the integration grid. At finite times left and right probabilities include any incident or delayed components. The forecast sums transmission weighted by momentum probabilities, independently of time.
+
+Run Main.jl through the final section or include BarrierLab.jl before CollisionLab.jl. Try halving dk in collision_frame to check convergence. Run node test/collision.js to check the browser calculation against free evolution, normalisation and late transmission.
+
+## 02B · Free Gaussian packet
+
+Open **free.html** beside packet.js or follow the relativistic comparison link in Experiment 02. Press Play to compare the motion of two identical initial packets. Change the sliders while paused to compare at fixed time.
 
 1. Choose p₀ = 0 and σ = 1. Predict which packet will be wider at t = 10.
 2. Set p₀ = 1.5 and σ = 2. Compare the displayed relativistic mean velocity with the group velocity at p₀. Why are they slightly different?

@@ -1,78 +1,140 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaussian packets · Quantum laboratory</title>
+<title>Packet scattering · Quantum laboratory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091622;color:#edf4fa;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 5%}small,output,b{font:14px monospace;color:#61e5cb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:10px 0}p,label{color:#b4c7d7}section{background:#102334;border:1px solid #264056;border-radius:18px;padding:20px;margin:22px 0}.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}canvas{width:100%;height:280px;display:block;margin:10px 0}button{background:#20394f;color:white;border:none;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}#play{background:#61e5cb;color:#091622;min-width:100px}input{accent-color:#61e5cb;width:100%;margin:12px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}#rel{color:#ffc079}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
 </style>
-<main>
-<nav class="row"><small>QUANTUM LABORATORY / 02</small><a style="color:#61e5cb" href="index.html">← 01 · Particle in a box</a><a style="color:#61e5cb" href="barrier.html">03 · Tunnelling →</a></nav>
-<h1>Free Gaussian packet</h1>
-<p>Release the same packet under two energy laws. Watch the centres separate and compare how quickly each packet spreads.</p>
+<style>
+main{padding-top:24px}section{margin:14px 0;padding:16px}
+a{color:#61e5cb}button{padding:9px 14px;font-size:14px}button:hover{background:#36536c}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #61e5cb;color:#61e5cb}
+#plot{height:215px;margin:0}#map{height:145px;cursor:crosshair;touch-action:none}
+#bar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:9px 0 14px}
+#bar i{transition:width .06s linear}#presets{justify-content:flex-start;gap:8px}
+.grid{grid-template-columns:repeat(2,1fr);gap:8px 22px}
+#clock{flex:1;min-width:90px}label,summary{font-size:14px}h1{margin-bottom:4px}
+@media(max-width:500px){.grid{gap:4px 14px}section{padding:10px}b,output{font-size:12px}.row{gap:6px}}
+</style>
+<main><nav class="row"><small>QUANTUM LABORATORY / 02</small><a href="index.html">← 01 · Particle in a box</a><a href="barrier.html">03 · Tunnelling →</a></nav>
+<h1>Wave packet scattering</h1>
+<p>Follow a packet into a barrier. Drag through the time map to inspect the interference fringes as the reflected wave meets the incoming one.</p>
+<div class="row" id="presets"><button>Split beam</button><button>Tunnelling</button><button>Resonance</button><button>Free flight</button><a href="free.html">Compare relativistic motion →</a></div>
 <section>
-<div class="row"><b id="sch"></b><b id="rel"></b></div>
-<canvas aria-label="Position probability densities with vertical markers at their means"></canvas>
-<div class="row"><button id="play">Play</button><button id="reset">Reset</button><output id="time"></output></div>
-<input aria-label="Time" type="range" min="0" max="10" step=".01" value="0" id="clock">
-<div class="grid">
-<div><label for="momentum">Mean momentum p₀ <output id="pval"></output></label>
-<input type="range" min="-2" max="2" step=".05" value="1.5" id="momentum"></div>
-<div><label for="width">Initial width σ <output id="sval"></output></label>
-<input type="range" min="1" max="4" step=".1" value="2" id="width"></div>
-</div></section>
-<p id="info"></p>
-<p><strong>Try this.</strong> Set p₀ to zero and σ to 1. Advance time. The centres stay together. Why do the widths change at different rates?</p>
-<details><summary>Derivation and numerical method</summary>
-<p>In units ℏ = m = c = 1, the initial momentum amplitude is proportional to exp[−σ²(p−p₀)²], giving Δp = 1/(2σ). We sum 241 plane waves exp[i(px−Et)] spanning eight momentum standard deviations on either side of p₀.</p>
-<p>The mean velocity is the momentum average of dE/dp. For E = p²/2 it is p₀, which can exceed c outside the nonrelativistic regime. For E = √(1+p²)−1 the velocity p/√(1+p²) stays below c in magnitude. This is a spinless positive-energy model.</p>
-<p>The vertical markers follow ⟨x⟩ = t⟨v⟩. The width is √(σ² + t² Var(v)). At zero mean momentum the relativistic velocity distribution is narrower, so its packet spreads more slowly.</p>
-</details>
-</main>
-<script src="packet.js"></script>
+<div class="row"><b id="left"></b><b id="inside" style="color:#ffc079"></b><b id="right" style="color:#baa5ff"></b></div>
+<div id="bar"><i style="background:#61e5cb"></i><i style="background:#ffc079"></i><i style="background:#baa5ff"></i></div>
+<canvas id="plot" aria-label="Probability density and dashed free Gaussian reference versus position"></canvas>
+<div class="row"><button id="play">Play</button><button id="reset" aria-label="Rewind to launch">↺</button><input id="clock" type="range" min="0" max="1" step=".001" value=".48" aria-label="Simulation time"><output id="time"></output></div>
+<div class="row"><small>TIME ↓</small><label><input id="ghost" style="width:auto" type="checkbox" checked> Dashed free reference</label></div>
+<canvas id="map" aria-label="Space-time density. Time increases downwards. Use the time slider to inspect any row."></canvas>
+<div class="grid" id="controls"></div>
+</section>
+<p id="forecast"></p>
+<details><summary>How the packet is built</summary>
+<p>In units ℏ = m = 1, each positive momentum k contributes the stationary solution from Experiment 03, multiplied by exp[−σ²(k−p₀)² + i(20k−k²t/2)]. The amplitudes add before taking the squared modulus. The incoming packet starts near x = −20.</p>
+<p>The three percentages measure probability to the left of, inside and to the right of [0,a] at the selected time. The amber band marks this interval. In free flight it is just a reference region. The dashed curve is the analytic free Gaussian including its tiny negative-momentum tail.</p>
+<p>The map shows the entire run, with brighter colours for higher density. Both views show −40 ≤ x ≤ 40. Percentages integrate over −96 ≤ x ≤ 96. The forecast averages stationary transmission over the incoming momentum probabilities. Slow components can still be near the barrier at the last frame.</p>
+</details></main>
+<script src="barrier.js"></script><script src="collision.js"></script>
 <script>
 const $=id=>document.getElementById(id)
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
-let frame=null, start, epoch
-function draw(){
- const t=+$('clock').value,p=+$('momentum').value,s=+$('width').value
- $('time').value='t = '+t.toFixed(2)
- $('pval').value=p.toFixed(2);$('sval').value=s.toFixed(1)
- const W=canvas.clientWidth,H=canvas.clientHeight,d=devicePixelRatio
- canvas.width=W*d;canvas.height=H*d;ctx.scale(d,d)
- const limit=Math.ceil((10*Math.abs(p)+4*Math.hypot(s,5/s))/5)*5
- const peak=.42/s, X=x=>44+(W-62)*(1+x/limit)/2,Y=y=>H-38-(H-65)*y/peak
- ctx.font='12px monospace';ctx.fillStyle='#b4c7d7';ctx.strokeStyle='#284158'
- ctx.fillText('|ψ|²',3,13)
- for(let i=0;i<=4;i++){
-  const x=limit*(i/2-1),y=peak*i/4
-  ctx.beginPath();ctx.moveTo(X(-limit),Y(y));ctx.lineTo(X(limit),Y(y))
-  ctx.moveTo(X(x),Y(0));ctx.lineTo(X(x),Y(peak));ctx.stroke()
-  ctx.fillText(y.toFixed(2),3,Y(y)+4)
-  ctx.textAlign='center';ctx.fillText(x,X(x),H-19);ctx.textAlign='left'
- }
- ctx.fillText('x',X(0),H-2)
- const results=[false,true].map(rel=>packet(p,s,t,rel,limit))
- results.forEach(({density,speed,width},i)=>{
-  $(i?'rel':'sch').textContent=(i?'┄ Relativistic':'━ Schrödinger')+'  ·  Δx '+width.toFixed(2)
-  ctx.strokeStyle=i?'#ffc079':'#61e5cb'
-  ctx.setLineDash([2,4]);ctx.lineWidth=1;ctx.beginPath()
-  ctx.moveTo(X(t*speed),Y(0));ctx.lineTo(X(t*speed),Y(peak));ctx.stroke()
-  ctx.setLineDash(i?[7,5]:[]);ctx.lineWidth=2.5;ctx.beginPath()
-  density.forEach((y,j)=>ctx.lineTo(X(limit*(j/400-1)),Y(y)));ctx.stroke()
- })
- $('info').textContent='Mean velocities are '+results[0].speed.toFixed(3)+' c (Schrödinger) and '+results[1].speed.toFixed(3)+' c (relativistic). The centres are '+(t*Math.abs(results[0].speed-results[1].speed)).toFixed(2)+' units apart.'
+const ids=['momentum','spread','height','width']
+const sets=[[1.5,3,1.1,1.25],[1.25,4,1.6,.75],[1.5,4,1.125-Math.PI**2/18,3],[1.5,3,0,1.25]]
+let model,p,s,V,a,anim=null,origin,progress,heat
+const colors=['#61e5cb','#ffc079','#baa5ff']
+const pct=n=>(100*n).toFixed(2)+'%'
+function pause(){cancelAnimationFrame(anim);anim=null;$('play').textContent='Play'}
+function setup(el){
+ const d=devicePixelRatio,W=el.clientWidth,H=el.clientHeight
+ el.width=W*d;el.height=H*d
+ const ctx=el.getContext('2d');ctx.scale(d,d)
+ return {ctx,W,H}
 }
-function pause(){cancelAnimationFrame(frame);frame=null;$('play').textContent='Play'}
+function historyImage(){
+ heat=document.createElement('canvas');heat.width=320;heat.height=121
+ const g=heat.getContext('2d'),img=g.createImageData(320,121)
+ for(let row=0;row<=120;row++){
+  const {rho}=model.frame(row*model.end/120,2)
+  for(let j=0;j<320;j++){
+   const k=448+2*j,x=model.x(k),idx=4*(row*320+j)
+   const f=Math.min(1,Math.sqrt(rho[k]*5))
+   const rgb=x<0?[97,229,203]:x<a?[255,192,121]:[186,165,255]
+   for(let c=0;c<3;c++)img.data[idx+c]=[9,22,34][c]+f*(rgb[c]-[9,22,34][c])
+   img.data[idx+3]=255
+  }
+ }
+ g.putImageData(img,0,0)
+}
+function draw(){
+ const q=+$('clock').value,t=q*model.end,{rho,mass}=model.frame(t)
+ $('time').value='t '+t.toFixed(2)
+ const bars=document.querySelectorAll('#bar i')
+ ;['Left','Inside','Right'].forEach((name,i)=>{
+  $(name.toLowerCase()).textContent=name+' '+pct(mass[i])
+  bars[i].style.width=100*mass[i]+'%'
+ })
+ const {ctx:g,W,H}=setup($('plot')),X=x=>W*(x+40)/80
+ const top=Math.max(.2,Math.ceil(Math.max(...rho)*10)/10),Y=y=>H-24-(H-51)*y/top
+ g.font='12px monospace';g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12)
+ g.fillStyle='#ffc07925';g.fillRect(X(0),25,X(a)-X(0),H-49)
+ g.strokeStyle='#30485b';g.fillStyle='#b4c7d7'
+ for(const x of [-40,-20,0,20,40]){
+  g.textAlign=x===-40?'left':x===40?'right':'center'
+  g.fillText(x,X(x),H-6);g.beginPath();g.moveTo(X(x),25);g.lineTo(X(x),Y(0));g.stroke()
+ }
+ g.textAlign='left'
+ for(const y of [0,top/2,top]){
+  g.fillText(y.toFixed(2),2,Y(y)-2);g.beginPath();g.moveTo(0,Y(y));g.lineTo(W,Y(y));g.stroke()
+ }
+ const gradient=g.createLinearGradient(0,0,W,0)
+ gradient.addColorStop(0.5,colors[0]);gradient.addColorStop(.5,colors[1])
+ gradient.addColorStop(X(a)/W,colors[1]);gradient.addColorStop(X(a)/W,colors[2])
+ g.strokeStyle=gradient;g.lineWidth=2;g.beginPath()
+ for(let j=448;j<1088;j++)g.lineTo(X(model.x(j)),Y(rho[j]))
+ g.stroke();g.lineTo(W,Y(0));g.lineTo(0,Y(0));g.fillStyle=gradient;g.globalAlpha=.16;g.fill();g.globalAlpha=1
+ if($('ghost').checked){
+  const w=Math.hypot(s,t/(2*s))
+  g.strokeStyle='#e4ecff';g.lineWidth=1.2;g.setLineDash([5,5]);g.beginPath()
+  for(let j=448;j<1088;j++){
+   const x=model.x(j)
+   g.lineTo(X(x),Y(Math.exp(-.5*((x+20-p*t)/w)**2)/(Math.sqrt(2*Math.PI)*w)))
+  }
+  g.stroke()
+ }
+ const m=setup($('map'))
+ m.ctx.drawImage(heat,0,0,m.W,m.H);m.ctx.fillStyle='white';m.ctx.fillRect(0,q*(m.H-2),m.W,2)
+}
+function load(values){
+ pause();[p,s,V,a]=values
+ ids.forEach((id,i)=>{$(id).value=values[i];$(id+'Val').value=values[i].toFixed(3).replace(/0$/,'')})
+ document.querySelectorAll('#presets button').forEach((el,i)=>el.setAttribute('aria-pressed',sets[i].every((v,j)=>v===values[j])))
+ model=collision(p,s,V,a)
+ $('forecast').textContent='Predicted transmission '+pct(model.transmission)+' for this packet, compared with '+pct(scatter(p*p/2,V,a).T)+' at p₀ alone. '+(V?'Components below the barrier carry '+pct(model.below)+' of the incident probability through it.':'The barrier is off.')
+ historyImage();draw()
+}
+ids.forEach((id,i)=>{
+ const [title,min,max,step]=[['Momentum',1,2,.05],['Spread σ',2,4,.25],['Height V',0,3,.001],['Width a',.25,4,.25]][i]
+ $('controls').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+title+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'"></div>')
+ $(id).oninput=()=>{const values=[p,s,V,a];values[i]=+$(id).value;load(values)}
+})
+document.querySelectorAll('#presets button').forEach((el,i)=>el.onclick=()=>load(sets[i]))
 function tick(now){
- const t=Math.min(10,start+(now-epoch)/1000)
- $('clock').value=t;draw()
- if(t>=10)pause();else frame=requestAnimationFrame(tick)
+ const q=Math.min(1,progress+(now-origin)/12000)
+ $('clock').value=q;draw()
+ if(q>=1)pause();else anim=requestAnimationFrame(tick)
 }
 $('play').onclick=()=>{
- if(frame!==null)return pause()
- start=+$('clock').value;if(start>=10)start=0
- epoch=performance.now();$('play').textContent='Pause';frame=requestAnimationFrame(tick)
+ if(anim!==null)return pause()
+ progress=+$('clock').value;if(progress>=1)progress=0
+ origin=performance.now();$('play').textContent='Pause';anim=requestAnimationFrame(tick)
 }
-for(const id of ['clock','momentum','width'])$(id).oninput=()=>{pause();draw()}
-$('reset').onclick=()=>{pause();for(const id of ['clock','momentum','width'])$(id).value=$(id).defaultValue;draw()}
-window.onresize=draw;draw()
+$('reset').onclick=()=>{pause();$('clock').value=0;draw()}
+$('clock').oninput=()=>{pause();draw()}
+function seek(e){
+ const box=$('map').getBoundingClientRect()
+ $('clock').value=Math.max(0,Math.min(1,(e.clientY-box.top)/box.height))
+ pause();draw()
+}
+$('map').onpointerdown=e=>{$('map').setPointerCapture(e.pointerId);seek(e)}
+$('map').onpointermove=e=>{if($('map').hasPointerCapture(e.pointerId))seek(e)}
+$('ghost').onchange=draw;window.onresize=draw;load(sets[0])
 </script></html>

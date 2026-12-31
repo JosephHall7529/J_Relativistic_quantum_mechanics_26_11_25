@@ -32,3 +32,12 @@ for energy_in in (0.5, height, height + π^2/(2*thickness^2))
     println("E = ", energy_in, "   R = ", beam.R, "   T = ", beam.T)
 end
 barrier_density = abs2.(scatter_state(0.5, height, thickness).ψ.(barrier_x))
+
+# Experiment 02A combines the incident packet with the states from 03.
+# Run the BarrierLab include above first when evaluating sections separately.
+include(joinpath(@__DIR__, "src", "CollisionLab.jl"))
+using .CollisionLab
+collision_x = -95.9375:0.125:95.9375
+collision_t = 28.0
+snapshot = collision_frame(collision_x, collision_t)
+println("Left / inside / right = ", snapshot.mass, "   predicted T = ", snapshot.transmission)
