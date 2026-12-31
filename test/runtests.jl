@@ -142,3 +142,20 @@ using .ExchangeLab
     end
     @test_throws ArgumentError exchange_project(ones(2,2),-1)
 end
+
+@testset "Conditional and coupled spin" begin
+    xs=range(0,6;length=201)
+    for kind in (:distinguishable,:boson,:fermion)
+        @test sum(conditional_density(xs,2.1,1,2,6;kind))*step(xs) ≈ 1
+        @test sum(marginal_density(pair_density(xs,1,2,6;kind);dx=step(xs)))*step(xs) ≈ 1
+    end
+    @test conditional_density(xs,0,1,2,6) === nothing
+    @test conditional_density(xs,2.1,1,2,6;kind=:fermion)[71] ≈ 0 atol=1e-14
+    for S in 0:1,M in -S:S
+        @test sum(abs2,spin_state(S,M)) ≈ 1
+        u=spin_pair_state(1.,2.,1,2,6;S,M)
+        v=spin_pair_state(2.,1.,1,2,6;S,M)
+        @test u ≈ -v[[1,3,2,4]]
+    end
+    @test_throws ArgumentError spin_pair_state(1,2,1,1,6;S=1,M=0)
+end

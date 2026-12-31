@@ -76,3 +76,9 @@ for kind in (:distinguishable,:boson,:fermion)
     rho=pair_density(exchange_grid,1,2,6;kind)
     println(kind," norm = ",sum(rho)*step(exchange_grid)^2)
 end
+
+# 06B–C: conditional probability and coupled spin; run after 06.
+conditional=conditional_density(exchange_grid,2.1,1,2,6;kind=:fermion)
+println("Conditional norm = ",sum(conditional)*step(exchange_grid))
+println("Singlet spin vector = ",spin_state(0,0))
+println("Triplet spin vector = ",spin_state(1,0))
