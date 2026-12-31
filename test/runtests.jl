@@ -198,3 +198,12 @@ using .InverseLab
     @test !dominates((0.1,0.3),(0.2,0.2))
     @test length(pareto_front([(f=(0.1,0.2),),(f=(0.2,0.3),)]))==1
 end
+
+include(joinpath(@__DIR__,"..","src","PhysicsInformedLab.jl"))
+using .PhysicsInformedLab
+@testset "Physics-informed constraint" begin
+    a=constrained_depth((-20.,1.5,1.5);N=100)
+    @test !isnothing(a.solution)
+    @test abs(a.solution.s.E+2.224566)<1e-5
+    @test a.solution.G[1]<0
+end
