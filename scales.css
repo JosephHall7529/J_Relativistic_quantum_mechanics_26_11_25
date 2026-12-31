@@ -1,0 +1,1 @@
+.scale-guide{display:block;font:12px/1.45 system-ui;color:#b4c7d7;margin:2px 0 8px;min-width:0}.scale-track{display:block;position:relative;height:6px;margin:0 7px}.scale-track i{position:absolute;height:6px;width:2px;background:#ffc079;transform:translateX(-1px)}.scale-caption{display:block;overflow-wrap:anywhere}.scale-caption::before{content:'Reference · ';color:#ffc079}
