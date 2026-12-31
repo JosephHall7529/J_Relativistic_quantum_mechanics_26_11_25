@@ -99,3 +99,19 @@ end
     end
     @test_throws ArgumentError potential_run(x -> NaN)
 end
+
+include(joinpath(@__DIR__, "..", "src", "SpectrumLab.jl"))
+using .SpectrumLab
+@testset "Original oscillator exercises" begin
+    grid = -21.96875:0.0625:25.96875
+    modes = solve_states(grid,harmonic_oscillator)
+    @test modes.number == 12
+    @test GenerateHermite(3)[3](2.) == 14.
+    for n in 0:11
+        @test abs(modes.energies[n+1]-(n+0.5)) < 0.04
+        c = project_states(modes,oscillator_state(n,grid))
+        @test abs(c[n+1]) > 0.999
+    end
+    well = solve_states(grid, x -> abs(x-2)<3 ? -2. : 0.)
+    @test count(<(0),well.energies)==4
+end

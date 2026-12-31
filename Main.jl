@@ -50,3 +50,12 @@ for separation in (1.,1.75)
     println("Gap = ", separation, "   peak occupancy = ", maximum(run_data.well),
             "   right at t = 36: ", last(run_data.right))
 end
+
+# Experiment 04. Compare the original notebook's analytic and numerical states.
+include(joinpath(@__DIR__, "src", "SpectrumLab.jl"))
+using .SpectrumLab
+state_grid = -21.96875:0.0625:25.96875
+oscillator = solve_states(state_grid, harmonic_oscillator)
+ground = oscillator_state(0, state_grid)
+println("First four oscillator energies = ", oscillator.energies[1:4])
+println("Ground-state overlap² = ", abs2(first(project_states(oscillator,ground))))

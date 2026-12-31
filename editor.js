@@ -86,6 +86,7 @@ function solve(){
   model=evolve(+$('p').value,+$('s').value,x=>atCell(cells,x),-8,12)
   topDensity=Math.ceil(20*Math.max(...model.frames.map(f=>Math.max(...f.rho))))/20
   heat=mapImage();draw()
+  if(!oscillatorMode)computeLevels()
   $('status').textContent='Right at t = 36  ·  '+(100*model.frames[240].mass[2]).toFixed(2)+'%'
 }
 function point(e){
@@ -114,7 +115,7 @@ field.onpointerdown=e=>{
 field.onpointermove=edit
 field.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return
-  edit(e);remember(drag.original);drag=null;solve()
+  edit(e);remember(drag.original);drag=null;oscillatorMode=false;solve()
 }
 field.onpointercancel=field.onlostpointercapture=e=>{
   if(drag?.id!==e.pointerId)return
@@ -125,7 +126,7 @@ function tool(remove){
 }
 $('pen').onclick=()=>tool(false);$('eraser').onclick=()=>tool(true)
 for(const b of document.querySelectorAll('#presets button'))b.onclick=()=>{
-  remember(cells);cells=landscape(b.textContent);tool(false);solve()
+  remember(cells);cells=landscape(b.textContent);tool(false);oscillatorMode=false;solve()
 }
 function restore(from,to){
   if(!from.length)return
@@ -162,5 +163,66 @@ $('save').onclick=()=>{
   link.href=URL.createObjectURL(new Blob([csvProfile(cells,+$('p').value,+$('s').value)],{type:'text/csv'}))
   link.download='potential.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
-window.onresize=()=>{drawField();draw()}
-solve()
+
+// Adapted from the Pluto slider_plot exercise: selected wave and energy ladder.
+let oscillatorMode=true,showDensity=false,states
+function computeLevels(){
+  const w=+$('omega').value
+  states=solveStates(x=>oscillatorMode ? 0.5*w*w*x*x:atCell(cells,x))
+  $('osc').setAttribute('aria-pressed',oscillatorMode)
+  $('drawing').setAttribute('aria-pressed',!oscillatorMode)
+  $('omegaRow').hidden=!oscillatorMode
+  $('omegaValue').value=w.toFixed(2)
+  const bound=states.energies.filter(E=>E<0).length
+  $('classification').textContent=oscillatorMode?'V(x) = ½ω²x² · Compare the numerical states with the analytic solution.':
+    bound+' of the first 12 levels lie below zero. '+(bound?'Select one to inspect a bound state.':'Try the square well to see bound states.')
+  drawLevels()
+}
+function drawLevels(){
+  const n=+$('state').value,w=+$('omega').value
+  const {x,dx,energies,array}=states,E=energies[n],v=array[n]
+  const ref=oscillatorMode?x.map(z=>oscillatorState(n,z,w)):null
+  const overlap=ref?dx*v.reduce((sum,y,i)=>sum+y*ref[i],0):1
+  $('stateValue').value=n
+  $('levelEnergy').textContent='E'+n+' = '+E.toFixed(6)
+  $('observable').textContent=showDensity?'Show wavefunction':'Show density'
+  $('comparison').textContent=ref?
+    'Dashed curve · Hermite solution. Exact E = '+((n+.5)*w).toFixed(4)+'. Overlap² = '+(overlap**2).toFixed(6)+'.':
+    (E<0?'Negative energy · bound-state approximation.':'Nonnegative energy · finite-box state.')+' The shaded interval marks the drawing region.'
+  const {g,W,H}=canvas($('levels')),end=W-76
+  const lo=ref?-8:-22,hi=ref?8:26
+  const X=z=>34+(z-lo)*(end-34)/(hi-lo)
+  const amplitude=Math.max(...v.map(Math.abs))
+  const peak=Math.ceil(10*(showDensity?amplitude**2:amplitude))/10
+  const Y=y=>H-24-(H-50)*(showDensity?y/peak:(1+y/peak)/2)
+  if(!ref){g.fillStyle='#ffc07915';g.fillRect(X(-8),24,X(12)-X(-8),H-48)}
+  axis(g,end+14,H,lo,hi)
+  line(g,'#69839c',34,Y(0),end,Y(0))
+  g.fillStyle='#b4c7d7';g.fillText(showDensity?'|ψ|²':'ψ',2,12)
+  g.fillText(peak.toFixed(1),2,30)
+  if(!showDensity)g.fillText((-peak).toFixed(1),1,H-24)
+  function curve(values,sign,color){
+    g.beginPath()
+    values.forEach((y,i)=>{
+      if(x[i]>=lo && x[i]<=hi)g.lineTo(X(x[i]),Y(showDensity?y*y:sign*y))
+    })
+    g.strokeStyle=color;g.stroke()
+  }
+  g.lineWidth=2.8;curve(v,Math.sign(overlap),'#61e5cb')
+  g.lineWidth=1
+  if(ref){g.setLineDash([5,4]);curve(ref,1,'#ffc079');g.setLineDash([])}
+  const level=e=>H-25-(e-energies[0])*(H-55)/(energies[11]-energies[0])
+  g.fillStyle='#b4c7d7';g.fillText('Energy',end+14,12)
+  for(const e of energies)line(g,'#8ba4ba',end+14,level(e),W-5,level(e))
+  g.lineWidth=3;line(g,'#ffc079',end+10,level(E),W-1,level(E))
+}
+$('osc').onclick=()=>{oscillatorMode=true;computeLevels()}
+$('drawing').onclick=()=>{oscillatorMode=false;computeLevels()}
+$('square').onclick=()=>{
+  remember(cells);cells=landscape('Well');oscillatorMode=false;$('state').value=0;solve()
+}
+$('state').oninput=drawLevels
+$('omega').oninput=computeLevels
+$('observable').onclick=()=>{showDensity=!showDensity;drawLevels()}
+window.onresize=()=>{drawField();draw();drawLevels()}
+solve();computeLevels()

@@ -93,3 +93,29 @@ Try the three presets at height V = 1 and width a = 2.
 **Exercise.** In VSCodium evaluate section 03 of Main.jl. Use the complex amplitudes from src/BarrierLab.jl to verify that the transmitted current is constant. Then double the width. Predict the first resonance from E = V + π²/(2a²) and check it against the spectrum. For a connection to Experiment 02, consider how a momentum distribution would sample many points on this curve.
 
 Run test/runtests.jl and `node test/barrier.js` to check the threshold limit, resonances and current conservation. The direct hyperbolic functions are intended for the displayed parameter range. Extremely wide or high barriers may overflow.
+
+## 04 · Eigenstates and harmonic oscillator
+
+Open **editor.html#states** from the laboratory home page. Start in oscillator mode and move n from 0 to 3. Count the nodes before switching to density. Vary ω and compare the numerical energies with Eₙ = (n+½)ω. The gold dashed curve is the Hermite solution. Its sign fixes the arbitrary sign of the numerical eigenvector for display.
+
+**Load square well** replaces the drawing above (Undo restores it). Four levels lie below zero. Try narrowing the well with the eraser. For arbitrary drawings select **My drawing**. The first 12 levels are shown, so deeper wells may have additional bound states. Positive levels in the finite calculation do not establish confinement. Check shallow levels by moving the numerical boundaries outwards.
+
+After running Main.jl, use the exported drawing on the full evolution grid in Julia.
+
+```julia
+drawing = replay_csv("potential.csv")
+levels = solve_states(drawing.x, drawing.potential; max_states=12)
+ψ = levels.array[1, :]
+energies = levels.energies
+# Compare with the shorter browser domain on the same cell centres.
+keep = findall(z -> -22 < z < 26, drawing.x)
+short = solve_states(state_grid, drawing.potential[keep])
+```
+
+The browser uses Sturm counts and inverse iteration. Julia uses LinearAlgebra.eigen on a SymTridiagonal matrix. Both solve the same nonrelativistic 1D stencil with ℏ = m = 1. Run `node test/spectrum.js` for residuals, orthogonality, Hermite overlaps and bound-level counts. The Julia tests are in test/runtests.jl.
+
+### Original code and adaptations
+
+- [Relativistic_Quantum_Mechanics — Eigenstates](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/src/eigenstates.jl) and [single-particle operators](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/src/particle_system/single_particle.jl) supply the data fields, three-point kinetic operator, state-first array and grid normalisation. The adapted constructor counts rows instead of all elements.
+- [Relativistic wave mechanics Pluto notebook](https://github.com/JosephHall7529/Relativistic_Quantum_Mechanics/blob/e5672276c997b85a7f100fb3f622a416595ea035/pluto/notebooks/Relativistic_Wave_Mechanics.jl) supplies the oscillator, slider_plot layout and projection exercise. The lab uses a relative include path and the standard library. The physical index n starts at zero and maps to Julia row n+1.
+- [Nuclear_Physics — NuclearPhysics.ipynb](https://github.com/JosephHall7529/Nuclear_Physics/blob/ea88245a9fd020a34c1c1f06fb1b81bf6866d592/_notebooks/NuclearPhysics.ipynb) supplies GenerateHermite and the Gaussian-times-polynomial solution. In the adapted recurrence the multiplier uses the current degree ni−2 instead of the requested array length. The normalisation uses n! 2ⁿ for Hermite[n+1]. The check H₂(2) = 14 catches the recurrence error.

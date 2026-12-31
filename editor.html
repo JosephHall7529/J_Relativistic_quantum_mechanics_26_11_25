@@ -17,7 +17,7 @@ canvas{height:150px;touch-action:none;margin:5px 0;cursor:crosshair}
 </style>
 <main>
 <nav class="row"><small>QUANTUM LABORATORY / 02D</small><a href="packet.html">← Packet scattering</a></nav>
-<h1>Draw a potential</h1>
+<h1>Draw a potential</h1><a href="#states">Inspect energy levels ↓</a>
 <p>Drag above zero to raise a barrier or below it to dig a well. Release to recalculate at the same time.</p>
 <div class="row tools" id="presets"><button>Pair</button><button>Well</button><button>Lattice</button><button>Hill</button><button>Clear</button></div>
 <section>
@@ -39,9 +39,25 @@ canvas{height:150px;touch-action:none;margin:5px 0;cursor:crosshair}
 <canvas id="map" aria-label="Drag vertically to select a time on the density map"></canvas>
 <small id="status"></small>
 </section>
+<section id="states">
+<div class="row"><small>04 / EIGENSTATES</small><a href="#field">Edit the drawing ↑</a></div>
+<h2>Energy levels</h2>
+<div class="row tools"><button id="osc">Harmonic oscillator</button><button id="drawing">My drawing</button><button id="square">Load square well</button></div>
+<p id="classification"></p>
+<div id="omegaRow"><label for="omega">Frequency ω <output id="omegaValue"></output></label><input id="omega" type="range" min=".5" max="1.5" step=".05" value="1"></div>
+<div class="row"><b id="levelEnergy"></b><button id="observable">Show density</button></div>
+<canvas id="levels" style="height:275px;touch-action:auto;cursor:default" aria-label="Selected state and energy ladder. The selected energy is marked in gold."></canvas>
+<label for="state">State n <output id="stateValue"></output></label><input id="state" type="range" min="0" max="11" step="1" value="0">
+<p id="comparison"></p>
+<details><summary>Where do these states come from?</summary>
+<p>The left plot shows the normalised state or its density. The right ladder shows the lowest 12 energies. The calculation uses ℏ = m = 1, grid spacing 1/16 and zero exterior values near −22 and 26. The oscillator uses V(x) = ω²x²/2 independently of the drawing above.</p>
+<p>The sign of a real eigenfunction is arbitrary. In oscillator mode the numerical sign is aligned with the analytic Hermite function. Overlap uses the grid spacing as the integration weight.</p>
+<p>For a drawing, V vanishes outside the editable region. Negative levels approximate bound states. Check shallow levels on a wider domain in Julia. Positive levels depend on the numerical boundaries.</p>
+</details>
+</section>
 <details><summary>Reading the experiment and replaying it in Julia</summary>
 <p>The packet starts near x = −20. The editable region spans −8 ≤ x &lt; 12. Outside it V = 0. Right starts at x = 12 here, even when the last barrier ends earlier. The three probabilities cover the full simulation grid, including tails outside the plot. The map shows all 36 time units, with brighter cells for higher density.</p>
 <p>The solver uses ℏ = m = 1 and Crank–Nicolson on [−96,96] with Δx = 1/16 and Δt = 0.025. Each edit starts a new calculation with a static potential. Fine features near the grid spacing may be inaccurate.</p>
 <p>Export CSV, evaluate Main.jl, then run <code>data = replay_csv("potential.csv")</code> with the saved file path. Inspect <code>data.ρ</code> and <code>data.well</code> for density and probability in the editable region.</p>
 </details></main>
-<script src="barrier.js"></script><script src="double.js"></script><script src="landscape.js"></script><script src="editor.js"></script></html>
+<script src="barrier.js"></script><script src="double.js"></script><script src="landscape.js"></script><script src="spectrum.js"></script><script src="editor.js"></script></html>
