@@ -228,3 +228,11 @@ using .DiffractionLab
 @test electron_wavelength(54.)≈.166895 atol=.00001
 @test grating_intensity(diffraction_angle(54.,.215),54.,.215,12)≈1
 @test diffraction_angle(1.,.215)===nothing
+
+
+# Additional FFTW-based tests. Activate environments/pauli to include these.
+if Base.find_package("FFTW") !== nothing
+    include(joinpath(@__DIR__,"pauli.jl"))
+else
+    @info "Pauli tests skipped (FFTW missing); run with --project=environments/pauli"
+end

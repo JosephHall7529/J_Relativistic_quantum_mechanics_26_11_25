@@ -127,3 +127,26 @@ Open **evolution.html** with spectrum.js and evolution.js alongside it. This com
 Press Play. Compare the mean with the classical prediction x₀ cos(t) + p₀ sin(t). Increase both launch parameters and check the retained probability. The plotted state is normalised after truncation. Try Breathing pair and compare t = 0 and T/4. The widths differ even though the level probabilities stay fixed.
 
 In VSCodium evaluate Experiment 04 followed by 05 in Main.jl. Change the final time in evolve_states to 2π and compare the complex wavefunction with its initial projection. Run node test/evolution.js for the equivalent browser calculations.
+
+
+## 08.6.9 · Julia-first spatial Pauli laboratory
+
+Open [the spatial Pauli laboratory](experiments/stern_gerlach/pauli.html) from the textbook contents. It reads a checked-in, Julia-generated dataset; JavaScript only displays it. The previous JavaScript solver is retained for independent cross-checks. The field is a local current-free vector field independent of y; the wavefunction is two-dimensional.
+
+From the repository root (Julia 1.10 tested):
+
+```sh
+julia --project=environments/pauli -e 'using Pkg; Pkg.instantiate()'
+julia --project=environments/pauli test/pauli.jl
+julia --project=environments/pauli scripts/simulations/pauli_data.jl
+node test/pauli.js
+node test/pauli-crosscheck.js
+node test/pauli-display.js
+```
+
+- [Solver](src/Solvers/SpatialPauli.jl): FFTW planned transforms, local exact Pauli exponential, Lie/Strang/Yoshida splitting, dense matrix-exponential reference for a small grid.
+- [Study](scripts/convergence/pauli_convergence.jl): time refinement, spatial sampling refinement, domain refinement, norm, energy, runtime, edge probability.
+- [Generator](scripts/simulations/pauli_data.jl): 66 precomputed one-at-a-time parameter cases (two field models), convergence results and version metadata. No browser interpolation. Arbitrary joint parameter settings can be evaluated directly in Julia; see the lab page.
+- [Environment](environments/pauli/Project.toml) and [manifest](environments/pauli/Manifest.toml) isolate the FFTW dependency from the earlier labs.
+
+The splitting tests against the small-grid matrix exponential establish convergence of the discretised Hamiltonian, not an exact continuum solution. The production study uses numerical fine references. Norm preservation is necessary but does not measure state accuracy. Published references: [Strang (1968)](https://doi.org/10.1137/0705041), [Yoshida (1990)](https://doi.org/10.1016/0375-9601(90)90092-3). Crank–Nicolson and Krylov comparisons remain future work.

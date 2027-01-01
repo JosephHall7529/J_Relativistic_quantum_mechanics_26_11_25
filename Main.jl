@@ -150,3 +150,17 @@ println(ComptonLab.scatter(100.,pi/2))
 # %% Spin-position entanglement (SI units)
 include("src/SpinPositionLab.jl")
 println(SpinPositionLab.state(.1,10e-6,50e-6,1e-6,.5))
+
+
+# %% 08.6.9 Spatial Pauli propagation (dimensionless, Julia FFTW)
+# Run with: julia --project=environments/pauli Main.jl
+# Or execute only this cell from an environment containing FFTW.
+if Base.find_package("FFTW") !== nothing
+    include(joinpath(@__DIR__,"src","Solvers","SpatialPauli.jl"))
+    pauli_grid=SpatialPauli.Grid(64,16.)
+    pauli_solution=SpatialPauli.solve(pauli_grid,SpatialPauli.Problem();steps=128,method=:strang)
+    pauli_observables=SpatialPauli.observables(pauli_grid,pauli_solution.state)
+    println((purity=pauli_observables.purity,norm=pauli_observables.norm,edge=pauli_observables.edge))
+else
+    println("Spatial Pauli lab skipped: activate environments/pauli and instantiate FFTW.")
+end
