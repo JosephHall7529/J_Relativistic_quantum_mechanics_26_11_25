@@ -23,7 +23,7 @@ button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #61e5cb;color:#61e5cb}
 <div class="row"><b id="left"></b><b id="inside" style="color:#ffc079"></b><b id="right" style="color:#baa5ff"></b></div>
 <div id="bar"><i style="background:#61e5cb"></i><i style="background:#ffc079"></i><i style="background:#baa5ff"></i></div>
 <label id="zoomLabel" style="justify-content:flex-start"><input type="checkbox" id="zoom" style="width:auto">Barrier close-up</label>
-<canvas id="plot" aria-label="Probability density and dashed free Gaussian reference versus position"></canvas>
+<h3>Potential energy V(x)</h3><canvas id="potentialPlot" style="height:130px" aria-label="Potential energy versus position and central incident energy"></canvas><p id="potentialNote" style="font-size:.9rem"></p><h3>Probability density |ψ(x,t)|²</h3><div class="row" style="justify-content:flex-start;font-size:.85rem;gap:14px"><span style="color:#61e5cb">━ Left region</span><span style="color:#ffc079">━ Barrier interval(s)</span><span id="gapLegend" style="color:#ff95c2">━ Gap (V = 0)</span><span style="color:#baa5ff">━ Right region</span></div><p style="font-size:.9rem">Colours identify position, not energy or direction of motion. The same colours are used in the time map below. Brightness in that map represents density.</p><canvas id="plot" aria-label="Probability density and dashed free Gaussian reference versus position"></canvas>
 <div class="row"><button id="play">Play</button><button id="reset" aria-label="Rewind to launch">↺</button><input id="clock" type="range" min="0" max="1" step=".001" value=".5" aria-label="Simulation time"><output id="time"></output></div>
 <div class="row"><small>TIME ↓</small><label><input id="ghost" style="width:auto" type="checkbox" checked> Dashed free reference</label></div>
 <canvas id="map" aria-label="Space-time density. Time increases downwards. Use the time slider to inspect any row."></canvas>
@@ -89,9 +89,15 @@ function draw(){
  })
  const {ctx:g,W,H}=setup($('plot')),zoomed=gap && $('zoom').checked
  const lo=zoomed?-2:-40,hi=zoomed?edge+2:40,X=x=>W*(x-lo)/(hi-lo)
+ const pot=setup($('potentialPlot')),pg=pot.ctx,px=x=>pot.W*(x-lo)/(hi-lo),py=v=>pot.H-25-(pot.H-48)*v/Math.max(V,p*p/2,.1);
+ pg.font='12px monospace';pg.strokeStyle='#ffc079';pg.lineWidth=2;pg.beginPath();pg.moveTo(0,py(0));pg.lineTo(px(0),py(0));pg.lineTo(px(0),py(V));pg.lineTo(px(a),py(V));pg.lineTo(px(a),py(0));if(gap){pg.lineTo(px(a+gap),py(0));pg.lineTo(px(a+gap),py(V));pg.lineTo(px(edge),py(V));pg.lineTo(px(edge),py(0))}pg.lineTo(pot.W,py(0));pg.stroke();
+ pg.strokeStyle='#e4ecff';pg.setLineDash([5,4]);pg.beginPath();pg.moveTo(0,py(p*p/2));pg.lineTo(pot.W,py(p*p/2));pg.stroke();pg.setLineDash([]);pg.fillStyle='#b4c7d7';pg.fillText('V(x)',3,12);pg.fillText('0',3,py(0)-3);pg.fillText('x',pot.W-12,pot.H-5);
+ for(const x of (zoomed?[lo,0,edge,hi]:[-40,-20,0,20,40])){pg.textAlign=x===lo?'left':x===hi?'right':'center';pg.fillText(x,px(x),pot.H-5)}
+ $('potentialNote').textContent=(V?'Amber profile: barrier height V = '+V.toFixed(3)+'. ':'Potential is zero everywhere; coloured intervals below are reference regions only. ')+'Dashed line: central incident energy p₀²/2 = '+(p*p/2).toFixed(3)+'. The packet contains a range of energies.';
+ $('gapLegend').hidden=!gap;
  const top=gap?model.top:Math.max(.2,Math.ceil(Math.max(...rho)*10)/10),Y=y=>H-24-(H-51)*y/top
  g.font='12px monospace';g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12)
- g.fillStyle='#ffc07925';g.fillRect(X(0),25,X(a)-X(0),H-49)
+ g.fillStyle=V?'#ffc07925':'#ffc0790d';g.fillRect(X(0),25,X(a)-X(0),H-49)
  if(gap){
   g.fillRect(X(a+gap),25,X(edge)-X(a+gap),H-49)
   g.fillStyle='#ff95c235';g.fillRect(X(a),25,X(a+gap)-X(a),H-49)
