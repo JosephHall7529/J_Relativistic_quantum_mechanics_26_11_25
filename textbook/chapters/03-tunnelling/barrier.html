@@ -17,7 +17,7 @@ a{color:#61e5cb}button:hover{background:#36536c}button{font-size:14px;padding:9p
 <section>
 <div class="row"><b id="transmission"></b><b id="reflection"></b></div>
 <div id="track"><div id="fill"></div></div>
-<canvas id="profile" aria-label="Stationary density relative to incident density. Shading marks the barrier region."></canvas>
+<h2>1 · Conserved energy and potential</h2><p>Orange is potential energy V(x); white is total energy E. The difference determines the spatial behaviour of the wave.</p><svg id="energyDiagram" viewBox="0 0 640 190" role="img" aria-label="Energy and potential"></svg><p id="kineticExplanation"></p><h2>2 · Probability density</h2><p>Teal is |ψ(x)|² relative to the incident density. Orange shading marks the barrier location, not its height. Peaks above one arise from interference, not increased energy.</p><canvas id="profile" aria-label="Stationary density relative to incident density. Shading marks the barrier region."></canvas>
 <div class="grid">
 <div><label for="energy">Energy E <output id="ev"></output></label><input id="energy" type="range" min=".05" max="5" step=".01" value=".5"></div>
 <div><label for="height">Height V <output id="hv"></output></label><input id="height" type="range" min="0" max="3" step=".01" value="1"></div>
@@ -27,9 +27,9 @@ a{color:#61e5cb}button:hover{background:#36536c}button{font-size:14px;padding:9p
 <p id="note" aria-live="polite"></p>
 </section>
 <section>
-<div class="row"><h2>Transmission vs energy</h2><small>Dashed line · E = V</small></div>
+<div class="row"><h2>3 · Transmission vs continuous incident energy</h2><small>Dashed line · E = V</small></div>
 <canvas id="spectrum" aria-label="Transmission probability from energy 0.05 to 5. Dot marks selected energy."></canvas>
-<p>Keep the height fixed and double the width. Watch the low-energy transmission fall and the resonances move closer together.</p>
+<p>The energy axis is continuous. Perfect transmission occurs at discrete interference conditions qa = nπ, not discrete allowed energies. Between resonances scattering states still exist. <span id="resonanceExplanation"></span></p><div id="resonanceButtons" class="row"></div><p>Choose a resonance, then move the energy slider slightly. Double the width and compare the resonance spacing.</p>
 </section>
 <details><summary>Scattering model and boundary conditions</summary>
 <p>We use the stationary Schrödinger equation with ℏ = m = 1. The potential is V between 0 and a, and zero outside. The shaded band marks position only. The vertical axis measures density relative to the incident beam.</p>
@@ -74,6 +74,12 @@ function percent(x){return (x<.0001 && x>1e-15?(100*x).toExponential(2):(100*x).
 function draw(){
  const E=exact??+$('energy').value,V=+$('height').value,a=+$('width').value
  const {T,R,wave}=scatter(E,V,a)
+ const X=x=>50+550*(x+6)/(a+12),Y=e=>145-110*e/Math.max(E,V,.1);
+ $('energyDiagram').innerHTML='<path d="M50 145 H600" stroke="#71899b"/><path d="M50 145 H'+X(0)+' V'+Y(V)+' H'+X(a)+' V145 H600" fill="none" stroke="#ffc079" stroke-width="3"/><path d="M50 '+Y(E)+' H600" stroke="#edf4fa" stroke-width="2" stroke-dasharray="6 4"/><g fill="#edf4fa" font-size="13"><text x="52" y="'+(Y(E)-8)+'">E = '+E.toFixed(3)+'</text><text x="52" y="165">Energy ↑ · position →</text><text x="600" y="185" text-anchor="end" fill="#ffc079">V = '+V.toFixed(2)+'</text></g>';
+ $('kineticExplanation').textContent=E<V?'E − V = '+(E-V).toFixed(3)+': no real classical momentum inside. The quantum solution is evanescent, not a particle with negative measured kinetic energy. Transmitted particles retain energy E.':E===V?'E − V = 0: the internal wavefunction is linear. Total energy remains E.':'E − V = '+(E-V).toFixed(3)+': the internal wave oscillates; its wavelength is longer than outside if V > 0. Total energy remains E.';
+ const levels=[];if(a>0&&V>0)for(let n=1;n<=Math.floor(a*Math.sqrt(2*Math.max(0,5-V))/Math.PI);n++)levels.push([n,V+(n*Math.PI/a)**2/2]);
+ $('resonanceExplanation').textContent=levels.length?' Resonances in range: '+levels.map(([n,e])=>'n='+n+': E='+e.toFixed(4)).join(' · '):' No isolated barrier resonances in this range.';
+ const buttons=$('resonanceButtons');buttons.replaceChildren();for(const [n,e] of levels){const button=document.createElement('button');button.textContent='Select resonance n='+n;button.onclick=()=>{$('energy').value=e;exact=e;draw()};buttons.append(button)}
  $('ev').value=E.toFixed(exact===null?2:5);$('hv').value=V.toFixed(2);$('av').value=a.toFixed(2)
  $('transmission').textContent='Transmitted  '+percent(T)
  $('reflection').textContent='Reflected  '+percent(R)
@@ -89,7 +95,7 @@ function draw(){
  chart('profile',-6,a+6,Math.ceil(top*2-1e-10)/2,'Relative density · position x',density,0,a)
  chart('spectrum',.05,5,1,'T · energy E',x=>scatter(x,V,a).T,V,V,E)
 }
-for(const id of ['energy','width','height'])$(id).oninput=()=>{if(id==='energy')exact=null;draw()}
+for(const id of ['energy','width','height'])$(id).oninput=()=>{exact=null;draw()}
 function preset(E){
  $('height').value=1;$('width').value=2;$('energy').value=E
  exact=E;draw()
