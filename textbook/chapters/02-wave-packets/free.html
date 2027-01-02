@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/css/concepts.css"><script defer src="../../assets/js/concepts.js"></script><script defer src="../../assets/js/concepts-deep.js"></script><link rel="stylesheet" href="../../assets/css/scales.css"><script defer src="../../assets/js/scales.js"></script><title>Gaussian packets · Quantum laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091622;color:#edf4fa;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 5%}small,output,b{font:14px monospace;color:#61e5cb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:10px 0}p,label{color:#b4c7d7}section{background:#102334;border:1px solid #264056;border-radius:18px;padding:20px;margin:22px 0}.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}canvas{width:100%;height:280px;display:block;margin:10px 0}button{background:#20394f;color:white;border:none;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}#play{background:#61e5cb;color:#091622;min-width:100px}input{accent-color:#61e5cb;width:100%;margin:12px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}#rel{color:#ffc079}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
+</style><link rel="stylesheet" href="../../assets/css/book.css">
+<main>
+<nav class="row"><small>QUANTUM LABORATORY / 02B</small><a style="color:#61e5cb" href="packet.html">← Packet scattering</a><a style="color:#61e5cb" href="../03-tunnelling/barrier.html">03 · Tunnelling →</a></nav>
+<div class="book-header"><div class="book-nav"><a href="../../index.html">Contents</a><a href="../01-quantum-states/box.html">← 1 Quantum states and time evolution</a></div><p class="book-kicker">Chapter 2.1 · Free wave packets</p><p>The discrete superposition of Chapter 1 becomes a continuous distribution of momenta. We investigate propagation and dispersion before introducing interactions.</p></div><h1>Free Gaussian packet</h1><section class="concept-lab" data-deep="fourier"><h2>Building localisation from plane waves</h2><p>A finite Fourier series on a periodic interval approximates a localised packet. Each component is extended; localisation emerges from their coherent sum. Increase the cutoff and compare the reconstruction with the target. The periodic replicas are a boundary artefact, not additional particles.</p><div class="concept-controls"></div><svg viewBox="0 0 640 330" role="img" aria-label="Building localisation from plane waves"></svg><output></output><p><a href="../../assets/js/concepts-deep.js">Illustration source and mathematical functions</a></p></section><section class="concept-prose"><h2>Localisation requires a range of momenta</h2><p>A momentum eigenstate extends throughout space. A localised packet requires Fourier superposition. A narrow Gaussian in position has a broad momentum distribution, with ΔxΔp=ℏ/2.</p><p>Group velocity dE/dp governs a narrow envelope; curvature d²E/dp² causes dispersion.</p></section>
+<p>Release the same packet under two energy laws. Watch the centres separate and compare how quickly each packet spreads.</p>
+<section>
+<div class="row"><b id="sch"></b><b id="rel"></b></div>
+<canvas aria-label="Position probability densities with vertical markers at their means"></canvas>
+<div class="row"><button id="play">Play</button><button id="reset">Reset</button><output id="time"></output></div>
+<input aria-label="Time" type="range" min="0" max="10" step=".01" value="0" id="clock">
+<div class="grid">
+<div><label for="momentum">Mean momentum p₀ <output id="pval"></output></label>
+<input type="range" min="-2" max="2" step=".05" value="1.5" id="momentum"></div>
+<div><label for="width">Initial width σ <output id="sval"></output></label>
+<input type="range" min="1" max="4" step=".1" value="2" id="width"></div>
+</div></section>
+<p id="info"></p>
+<p><strong>Try this.</strong> Set p₀ to zero and σ to 1. Advance time. The centres stay together. Why do the widths change at different rates?</p>
+<details><summary>Derivation and numerical method</summary>
+<p>In units ℏ = m = c = 1, the initial momentum amplitude is proportional to exp[−σ²(p−p₀)²], giving Δp = 1/(2σ). We sum 241 plane waves exp[i(px−Et)] spanning eight momentum standard deviations on either side of p₀.</p>
+<p>The mean velocity is the momentum average of dE/dp. For E = p²/2 it is p₀, which can exceed c outside the nonrelativistic regime. For E = √(1+p²)−1 the velocity p/√(1+p²) stays below c in magnitude. This is a spinless positive-energy model.</p>
+<p>The vertical markers follow ⟨x⟩ = t⟨v⟩. The width is √(σ² + t² Var(v)). At zero mean momentum the relativistic velocity distribution is narrower, so its packet spreads more slowly.</p>
+</details>
+<section class="concept-prose"><h2>Interpreting the experiment</h2><p><strong>Guided investigation.</strong> Compare narrow and broad packets at zero mean momentum, then increase momentum. Distinguish centre motion from spreading.</p><p><strong>Scope.</strong> The spinless dispersion model does not describe relativistic measurement or antiparticles.</p></section><section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="../../assets/js/packet.js">packet.js</a> · <a style="color:#61e5cb" href="../../../src/PacketLab.jl">src/PacketLab.jl</a> · <a style="color:#61e5cb" href="../../../Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_16.html">Feynman Lectures III, chapter 16 (theoretical background)</a> · <a style="color:#61e5cb" href="../06-exchange/exchange.html">06 · Exchange symmetry</a></p></section><div class="book-transition"><h2>Connection to the next chapter</h2><p>Once we understand free propagation, we can introduce a spatial potential and investigate reflection and transmission.</p><div class="book-nav"><a href="../../index.html">Contents</a><a href="packet.html">2.2 Wave packet scattering →</a></div></div></main>
+<script src="../../assets/js/packet.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+let frame=null, start, epoch
+function draw(){
+ const t=+$('clock').value,p=+$('momentum').value,s=+$('width').value
+ $('time').value='t = '+t.toFixed(2)
+ $('pval').value=p.toFixed(2);$('sval').value=s.toFixed(1)
+ const W=canvas.clientWidth,H=canvas.clientHeight,d=devicePixelRatio
+ canvas.width=W*d;canvas.height=H*d;ctx.scale(d,d)
+ const limit=Math.ceil((10*Math.abs(p)+4*Math.hypot(s,5/s))/5)*5
+ const peak=.42/s, X=x=>44+(W-62)*(1+x/limit)/2,Y=y=>H-38-(H-65)*y/peak
+ ctx.font='12px monospace';ctx.fillStyle='#b4c7d7';ctx.strokeStyle='#284158'
+ ctx.fillText('|ψ|²',3,13)
+ for(let i=0;i<=4;i++){
+  const x=limit*(i/2-1),y=peak*i/4
+  ctx.beginPath();ctx.moveTo(X(-limit),Y(y));ctx.lineTo(X(limit),Y(y))
+  ctx.moveTo(X(x),Y(0));ctx.lineTo(X(x),Y(peak));ctx.stroke()
+  ctx.fillText(y.toFixed(2),3,Y(y)+4)
+  ctx.textAlign='center';ctx.fillText(x,X(x),H-19);ctx.textAlign='left'
+ }
+ ctx.fillText('x',X(0),H-2)
+ const results=[false,true].map(rel=>packet(p,s,t,rel,limit))
+ results.forEach(({density,speed,width},i)=>{
+  $(i?'rel':'sch').textContent=(i?'┄ Relativistic':'━ Schrödinger')+'  ·  Δx '+width.toFixed(2)
+  ctx.strokeStyle=i?'#ffc079':'#61e5cb'
+  ctx.setLineDash([2,4]);ctx.lineWidth=1;ctx.beginPath()
+  ctx.moveTo(X(t*speed),Y(0));ctx.lineTo(X(t*speed),Y(peak));ctx.stroke()
+  ctx.setLineDash(i?[7,5]:[]);ctx.lineWidth=2.5;ctx.beginPath()
+  density.forEach((y,j)=>ctx.lineTo(X(limit*(j/400-1)),Y(y)));ctx.stroke()
+ })
+ $('info').textContent='Mean velocities are '+results[0].speed.toFixed(3)+' c (Schrödinger) and '+results[1].speed.toFixed(3)+' c (relativistic). The centres are '+(t*Math.abs(results[0].speed-results[1].speed)).toFixed(2)+' units apart.'
+}
+function pause(){cancelAnimationFrame(frame);frame=null;$('play').textContent='Play'}
+function tick(now){
+ const t=Math.min(10,start+(now-epoch)/1000)
+ $('clock').value=t;draw()
+ if(t>=10)pause();else frame=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{
+ if(frame!==null)return pause()
+ start=+$('clock').value;if(start>=10)start=0
+ epoch=performance.now();$('play').textContent='Pause';frame=requestAnimationFrame(tick)
+}
+for(const id of ['clock','momentum','width'])$(id).oninput=()=>{pause();draw()}
+$('reset').onclick=()=>{pause();for(const id of ['clock','momentum','width'])$(id).value=$(id).defaultValue;draw()}
+window.onresize=draw;draw()
+</script></html>

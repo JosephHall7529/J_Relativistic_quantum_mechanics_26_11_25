@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/css/concepts.css"><script defer src="../../assets/js/concepts.js"></script><link rel="stylesheet" href="../../assets/css/scales.css"><script defer src="../../assets/js/scales.js"></script><title>Box dynamics · Quantum laboratory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091622;color:#edf4fa;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:4vw 5%}small,output,b{font:14px monospace;color:#61e5cb}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;margin:10px 0}p,label{color:#b4c7d7}section{background:#102334;border:1px solid #264056;border-radius:18px;padding:20px;margin:22px 0}.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}canvas{width:100%;height:280px;display:block;margin:10px 0}button{background:#20394f;color:white;border:none;border-radius:10px;padding:12px 18px;font:inherit;cursor:pointer}#play{background:#61e5cb;color:#091622;min-width:100px}input{accent-color:#61e5cb;width:100%;margin:12px 0;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}#rel{color:#ffc079}summary{cursor:pointer}output{font-variant-numeric:tabular-nums}
+</style><link rel="stylesheet" href="../../assets/css/book.css">
+<main><div class="book-header"><div class="book-nav"><a href="../../index.html">Contents</a></div><p class="book-kicker">Chapter 1 · Quantum states and time evolution</p><p>We begin with a confined particle, where the boundary conditions select discrete stationary states. Superposition reveals how energy differences determine the evolution of probability density.</p></div><h1>Particle in a box</h1><section class="concept-prose"><h2>Why does confinement quantise energy?</h2><p>A classical particle can bounce at any positive energy. A quantum state must satisfy ψ(0)=ψ(L)=0. Solving ψ″+k²ψ=0 gives kL=nπ; n=0 gives the inadmissible zero state. Confinement therefore produces a nonzero ground energy.</p><p>The ket |n⟩ represents a state; ψₙ(x)=⟨x|n⟩ is its coordinate representation. Orthogonality ⟨m|n⟩=δₘₙ means the signed overlap vanishes, not that the states occupy disjoint regions.</p></section><section class="concept-lab" data-concept="overlap"><h2>Anatomy of an inner product</h2><div class="concept-controls"></div><svg viewBox="0 0 640 300" role="img" aria-label="Conceptual illustration"></svg><output></output></section>
+<p>Combine two standing waves. How quickly do their probability peaks drift apart under different energy laws?</p>
+<section>
+<div class="row"><b id="sch"></b><b id="rel"></b></div>
+<canvas aria-label="Probability density versus position in the box"></canvas>
+<div class="row"><button id="play">Play</button><button id="reset">Reset</button><output id="time"></output></div>
+<input aria-label="Time in Schrödinger beat periods" id="clock" type="range" min="0" max="3" step=".001" value="0">
+<div class="grid" id="controls"></div>
+</section>
+<p id="info"></p>
+<details><summary>What is being calculated?</summary>
+<p>In units ℏ = m = c = 1, each mode is √(2/L) sin(nπx/L). We combine mode 1 and mode n with amplitudes √(1−w) and √w exp(iφ). Each evolves by exp(−iEt). The graph shows |ψ|².</p>
+<p>For p = nπ/L we use E = p²/2 or E = √(1+p²)−1. The second model applies the square-root dispersion to the Dirichlet box modes. It describes a spinless positive-energy model, without Dirac spinors or antiparticles. T is the relative-phase period 2π/(Eₙ−E₁).</p>
+</details><section class="concept-prose"><h2>Interpreting the experiment</h2><p><strong>Guided investigation.</strong> Set one mode weight to zero, then combine equal weights. Explain why only the superposition has a changing density. Increase L to compare dispersion laws at low momentum.</p><p><strong>Scope.</strong> Moving density peaks are not trajectories. The square-root dispersion is not a Dirac spinor model.</p></section><section style="padding:18px;color:#b4c7d7"><h2>Code and theory</h2><p><a style="color:#61e5cb" href="../../../src/BoxLab.jl">src/BoxLab.jl</a> · <a style="color:#61e5cb" href="../../../Main.jl">Julia experiment script</a></p><p><a style="color:#61e5cb" href="https://www.feynmanlectures.caltech.edu/III_16.html">Feynman Lectures III, chapter 16 (theoretical background)</a> ·  ·  · </p></section><div class="book-transition"><h2>Connection to the next chapter</h2><p>Confinement gives us a discrete basis. Removing the walls lets us ask how a superposition of momenta propagates through free space.</p><div class="book-nav"><a href="../../index.html">Contents</a><a href="../02-wave-packets/free.html">2.1 Free wave packets →</a></div></div></main>
+<script>
+const $=id=>document.getElementById(id), pi=Math.PI
+const fields=[['L','Width L',2,40,.5,6],['n','Second mode n',2,6,1,2],['w','Mode n weight (%)',0,100,1,50],['phase','Initial phase (π)',-1,1,.05,0]]
+for(const [id,title,min,max,step,value] of fields){
+ $('controls').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+title+'<output id="'+id+'Val"></output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>')
+ $(id).oninput=()=>{stopRun();$('clock').value=0;draw()}
+}
+function rho(u,n,w,angle,L){
+ const a=Math.sqrt(1-w)*Math.sin(pi*u),b=Math.sqrt(w)*Math.sin(n*pi*u)
+ return 2/L*(a*a+b*b+2*a*b*Math.cos(angle))
+}
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+function draw(){
+ for(const [id] of fields)$(id+'Val').value=$(id).value
+ const L=+$('L').value,n=+$('n').value,w=$('w').value/100,p=pi/L
+ const gap=p*p*(n*n-1)/2,ratio=(Math.hypot(1,n*p)+Math.hypot(1,p))/2
+ const T=2*pi/gap,q=+$('clock').value
+ $('time').value='t = '+(T*q).toFixed(2)+' · '+q.toFixed(2)+' Tₛ'
+ $('sch').textContent='━ Schrödinger   Tₛ '+T.toFixed(2)
+ $('rel').textContent='┄ Relativistic   Tᵣ '+(T*ratio).toFixed(2)
+ $('info').textContent=w===0||w===1?'Only one mode is occupied. Its density stays fixed.':'The relativistic beat period is '+ratio.toFixed(3)+' times the Schrödinger period. Try a wider box to bring the two curves closer together.'
+ const W=canvas.clientWidth,H=canvas.clientHeight,d=devicePixelRatio
+ canvas.width=W*d;canvas.height=H*d;ctx.scale(d,d)
+ const X=u=>49+(W-65)*u,Y=v=>H-34-(H-65)*v
+ ctx.font='12px monospace';ctx.fillStyle='#b4c7d7';ctx.strokeStyle='#284158'
+ ctx.fillText('|ψ|²',4,13)
+ for(let i=0;i<=4;i++){
+ const u=i/4
+ ctx.beginPath();ctx.moveTo(X(0),Y(u));ctx.lineTo(X(1),Y(u));ctx.moveTo(X(u),Y(0));ctx.lineTo(X(u),Y(1));ctx.stroke()
+ ctx.fillText((4*u/L).toFixed(2),3,Y(u)+4)
+ ctx.textAlign='center';ctx.fillText(+(u*L).toFixed(2),X(u),H-15);ctx.textAlign='left'
+ }
+ ctx.fillText('x',X(.5),H-1)
+ for(const r of [1,ratio]){
+ ctx.strokeStyle=r===1?'#61e5cb':'#ffc079';ctx.setLineDash(r===1?[]:[7,5]);ctx.lineWidth=2.6;ctx.beginPath()
+ for(let j=0;j<=800;j++){
+ const u=j/800
+ ctx.lineTo(X(u),Y(L*rho(u,n,w,pi*$('phase').value-2*pi*q/r,L)/4))
+ }
+ ctx.stroke()
+ }
+}
+let frame,last,start
+function stopRun(){cancelAnimationFrame(frame);frame=null;$('play').textContent='Play'}
+function tick(now){
+ const q=Math.min(3,start+(now-last)/6000)
+ $('clock').value=q;draw()
+ if(q>=3)stopRun();else frame=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{
+ if(frame)return stopRun()
+ start=+$('clock').value;if(start>=3)start=0
+ last=performance.now();$('play').textContent='Pause';frame=requestAnimationFrame(tick)
+}
+$('clock').oninput=()=>{stopRun();draw()}
+$('reset').onclick=()=>{stopRun();for(const [id] of fields)$(id).value=$(id).defaultValue;$('clock').value=0;draw()}
+window.onresize=draw;draw()
+</script></html>

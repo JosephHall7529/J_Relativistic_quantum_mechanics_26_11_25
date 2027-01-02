@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
-const {solveStates,oscillatorState}=require('../spectrum')
-const {landscape,atCell}=require('../landscape')
+const {solveStates,oscillatorState}=require('../textbook/assets/js/spectrum.js')
+const {landscape,atCell}=require('../textbook/assets/js/landscape.js')
 for(const mode of ['Oscillator','Well','Pair','Clear','Lattice']){
  const cells=mode==='Oscillator'?null:landscape(mode)
  const {x,dx,energies,array,potential}=solveStates(z=>cells?atCell(cells,z):z*z/2)

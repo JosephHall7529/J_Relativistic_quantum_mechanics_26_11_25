@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
-const {pairT,doubleRun}=require('../double.js')
-const scatter=require('../barrier.js')
+const {pairT,doubleRun}=require('../textbook/assets/js/double.js')
+const scatter=require('../textbook/assets/js/barrier.js')
 for(const k of [.6,1,1.483,2,2.4]){
   assert(Math.abs(pairT(k,2,1,0)-scatter(k*k/2,2,2).T)<1e-10)
   assert(Math.abs(pairT(k,0,1,2)-1)<1e-12)

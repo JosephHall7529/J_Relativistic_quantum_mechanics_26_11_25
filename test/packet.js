@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const packet = require('../packet.js')
+const packet = require('../textbook/assets/js/packet.js')
 for (const p of [-2,0,1.5,2]) for (const s of [1,2,4]) for (const t of [0,5,10]) {
   const a = packet(p,s,t,false,48), b = packet(p,s,t,true,48)
   assert(Math.abs(b.speed)<1)

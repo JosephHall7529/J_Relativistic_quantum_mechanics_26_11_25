@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const prepare=require('../evolution')
+const prepare=require('../textbook/chapters/05-oscillator/evolution.js')
 const packet=prepare(-2,1),pair=prepare(0,0,[0,2,.5,0])
 assert(packet.kept>.999999)
 for(const m of [packet,pair]){

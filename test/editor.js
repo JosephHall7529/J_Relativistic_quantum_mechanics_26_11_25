@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict')
-const {evolve,doubleRun}=require('../double.js')
-const {landscape,strokeCells,atCell,csvProfile}=require('../landscape.js')
+const {evolve,doubleRun}=require('../textbook/assets/js/double.js')
+const {landscape,strokeCells,atCell,csvProfile}=require('../textbook/assets/js/landscape.js')
 const cells=landscape('Clear')
 strokeCells(cells,{j:319,v:-3},{j:0,v:3},0,false)
 assert.equal(atCell(cells,-8),3)

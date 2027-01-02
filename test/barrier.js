@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const scatter=require('../barrier.js')
+const scatter=require('../textbook/assets/js/barrier.js')
 function close(x,y,tol=1e-10){assert(Math.abs(x-y)<tol, x+' vs '+y)}
 assert.throws(()=>scatter(0,1,2),RangeError)
 close(scatter(.5,1,2).T,1/Math.cosh(2)**2)

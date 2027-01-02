@@ -1,7 +1,7 @@
 // DOM/Canvas behaviour smoke test without a browser dependency. Not a visual test.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const dir=__dirname+'/../experiments/stern_gerlach/';
-const html=fs.readFileSync(dir+'pauli.html','utf8'),data=require(dir+'pauli-data.js');
+const dir=__dirname+'/../textbook/experiments/stern_gerlach/';
+const html=fs.readFileSync(dir+'pauli.html','utf8'),data=require('../data/generated/pauli-data.js');
 const controls={mode:'true',axis:'g',value:'2',diagnostic:'error'},nodes={};
 for(const [,id] of html.matchAll(/id="([^"]+)"/g))nodes[id]={value:controls[id]??'',innerHTML:'',textContent:'',handlers:{},addEventListener(e,fn){this.handlers[e]=fn;}};
 let images=0;nodes.map.getContext=()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:im=>{assert.equal(im.data.length,data.mapN**2*4);images++;}});

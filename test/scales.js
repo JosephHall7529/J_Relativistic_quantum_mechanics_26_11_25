@@ -1,1 +1,1 @@
-const assert=require('node:assert/strict'),{refValue}=require('../scales.js');assert.equal(refValue('threshold',()=>2),2);assert.equal(refValue('wave',()=>2),Math.PI);assert.equal(refValue('coulomb',id=>id==='A'?2:1),1);
+const assert=require('node:assert/strict'),{refValue}=require('../textbook/assets/js/scales.js');assert.equal(refValue('threshold',()=>2),2);assert.equal(refValue('wave',()=>2),Math.PI);assert.equal(refValue('coulomb',id=>id==='A'?2:1),1);

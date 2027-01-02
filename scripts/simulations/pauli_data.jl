@@ -26,7 +26,7 @@ function case(grid, p, steps)
       coherence=abs(a.R),up=a.up./grid.dx,down=a.down./grid.dx,map)
 end
 
-function generate(path=joinpath(@__DIR__,"..","..","experiments","stern_gerlach","pauli-data.js"))
+function generate(path=joinpath(@__DIR__,"..","..","data","generated","pauli-data.js"))
     grid=Grid(64,16); steps=128
     cases=NamedTuple[]
     for transverse in (false,true)

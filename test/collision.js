@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const collision=require('../collision.js')
+const collision=require('../textbook/chapters/02-wave-packets/collision.js')
 for(const [p,s,V,a] of [[1.5,3,1.1,1.25],[1.25,4,1.6,.75],[1.5,4,1.125-Math.PI**2/18,3],[1.5,3,0,1.25],[1,2,3,4],[2,2,3,4]]){
   const m=collision(p,s,V,a)
   assert(m.below<=m.transmission && m.transmission<=1+1e-12)

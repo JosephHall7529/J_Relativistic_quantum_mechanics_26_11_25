@@ -109,7 +109,7 @@ include(joinpath(@__DIR__,"src","InverseLab.jl"))
 using .InverseLab
 inverse_scan=scan_potentials()
 println(length(inverse_scan.pareto)," fine nondominated candidates")
-# write_scan(joinpath(@__DIR__,"data","inverse_scan_local.csv"),inverse_scan.pareto)
+# write_scan(joinpath(@__DIR__,"data","generated","inverse_scan_local.csv"),inverse_scan.pareto)
 
 # 07E: physics-informed optimisation; evaluate after TensorLab.
 include(joinpath(@__DIR__,"src","PhysicsInformedLab.jl"))

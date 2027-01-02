@@ -1,7 +1,7 @@
 // Cross-language check: not a production solver. Compare against generated Julia values.
 const assert=require('node:assert/strict');
-const {solve}=require('../experiments/stern_gerlach/pauli.js');
-const d=require('../experiments/stern_gerlach/pauli-data.js');
+const {solve}=require('../textbook/experiments/stern_gerlach/pauli.js');
+const d=require('../data/generated/pauli-data.js');
 assert.equal(d.cases.length,66);
 let max=0;
 for(const c of d.cases){
