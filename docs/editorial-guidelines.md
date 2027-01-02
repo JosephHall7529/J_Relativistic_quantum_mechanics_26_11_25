@@ -9,3 +9,5 @@
 Include guided investigations, interpretation, limitations, published references and code links. Preserve existing solvers and VSCodium workflows. Verify numerical results and browser rendering before claiming verification.
 
 6. Physical scale awareness: every slider should identify its units, a meaningful reference or threshold, and a live ratio where appropriate. Mark references within the range; explicitly identify out-of-range references. Never attach physical units to dimensionless models without a specified mapping. Distinguish measured scales from illustrative defaults.
+
+7. Use a shared reading layer and native MathML for selected mathematical connections. Introduce equations next to the phenomenon they explain, with a short interpretation. Keep full derivations optional; preserve live numerical diagnostics and solver provenance. Use real fractions and matrices where useful, and avoid external rendering dependencies for offline use.
