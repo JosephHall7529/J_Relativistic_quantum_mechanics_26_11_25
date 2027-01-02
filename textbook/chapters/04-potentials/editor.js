@@ -69,6 +69,21 @@ function drawApplied(lo,hi){
   appliedCells.forEach((v,j)=>{if(Math.abs(v)<1e-8)return;g.fillStyle=v>0?'#ffc079':'#ad92ff';g.fillRect(X(j/16-8),Y(0),X((j+1)/16-8)-X(j/16-8)+.25,Y(v)-Y(0))})
   g.setLineDash([5,4]);line(g,'#edf4fa',34,Y((+$('p').value)**2/2),W-14,Y((+$('p').value)**2/2));g.setLineDash([])
 }
+function drawEnergy(i,lo,hi){
+ const f=model.frames[i],initial=model.frames[0].totalEnergy
+ $('energyValues').textContent='T = '+f.kinetic.toFixed(5)+' · V = '+f.potentialEnergy.toFixed(5)+' · H = '+f.totalEnergy.toFixed(5)+' · ΔH = '+(f.totalEnergy-initial).toExponential(2)
+ const {W,H,g}=canvas($('energyTrace')),keys=['kinetic','potentialEnergy','totalEnergy'],colors=['#61e5cb','#baa5ff','#edf4fa']
+ const vals=model.frames.flatMap(f=>keys.map(k=>f[k])),low=Math.min(0,...vals),high=Math.max(.1,...vals),pad=.08*(high-low),X=n=>42+(W-56)*n/240,Y=v=>H-24-(H-40)*(v-low+pad)/(high-low+2*pad)
+ for(const v of [low,0,high]){line(g,'#30485b',42,Y(v),W-14,Y(v));g.fillStyle='#b4c7d7';g.fillText(v.toFixed(2),2,Y(v)+4)}
+ for(const t of [0,12,24,36]){g.fillStyle='#b4c7d7';g.fillText(t,X(t/ .15)-6,H-5)}
+ keys.forEach((k,c)=>{g.beginPath();model.frames.forEach((f,n)=>{if(n===0)g.moveTo(X(n),Y(f[k]));else g.lineTo(X(n),Y(f[k]))});g.strokeStyle=colors[c];g.lineWidth=2;g.stroke()})
+ line(g,'#ffc079',X(i),10,X(i),H-24)
+ const el=$('phasePlot');el.hidden=!$('showPhase').checked;if(el.hidden)return
+ const q=canvas(el),px=x=>34+(x-lo)*(q.W-48)/(hi-lo),amp=Math.sqrt(topDensity)*1.5,py=v=>q.H/2-v*(q.H-36)/(2*amp)
+ axis(q.g,q.W,q.H,lo,hi);shadePotential(q.g,px,10,q.H-32);line(q.g,'#69839c',34,py(0),q.W-14,py(0));q.g.beginPath()
+ for(let n=0;n<f.real.length;n++){const x=(n+.5-1536)/16;if(x<lo||x>hi)continue;q.g.lineTo(px(x),py(f.real[n]))}
+ q.g.strokeStyle='#61e5cb';q.g.lineWidth=1.5;q.g.stroke()
+}
 function draw(){
   const i=+clock.value,{rho,mass}=model.frames[i]
   $('time').value='t '+(i*.15).toFixed(2)
@@ -82,6 +97,7 @@ function draw(){
   axis(g,W,H,lo,hi)
   shadePotential(g,X,10,H-32)
   drawApplied(lo,hi)
+  drawEnergy(i,lo,hi)
   g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12);g.fillText(topDensity.toFixed(2),1,28)
   const start=768+lo*8,count=(hi-lo)*8
   g.beginPath()
@@ -165,6 +181,7 @@ $('play').onclick=()=>{
   }
   animation=requestAnimationFrame(tick)
 }
+$('showPhase').onchange=draw
 clock.oninput=()=>{pause();draw()}
 $('reset').onclick=()=>{clock.value=0;clock.oninput()}
 const map=$('map')

@@ -50,14 +50,18 @@ function evolve(p,s,potential,left,edge,wellStart=left,wellEnd=edge){
     if(step)advance()
     if(step%6)continue
     const rho=new Float64Array(n/2),mass=[0,0,0]
-    let well=0
+    let well=0, kinetic=0, potentialEnergy=0
+    const real=new Float64Array(n),imag=new Float64Array(n)
     for(let j=0;j<n;j++){
       const z=x(j),d=u[j]**2+v[j]**2
+      real[j]=u[j];imag[j]=v[j];potentialEnergy+=dx*potential(z)*d
+      kinetic+=((u[j]-(j?u[j-1]:0))**2+(v[j]-(j?v[j-1]:0))**2)/(2*dx)
+      if(j===n-1)kinetic+=d/(2*dx)
       rho[j>>1]+=d/2
       mass[z<left?0:z<edge?1:2]+=dx*d
       if(z>=wellStart && z<wellEnd)well+=dx*d
     }
-    frames.push({rho,mass,well})
+    frames.push({rho,mass,well,real,imag,kinetic,potentialEnergy,totalEnergy:kinetic+potentialEnergy})
   }
   return {end,frames,x:j=>(j+.5-768)/8,frame:t=>frames[Math.round(t*240/end)]}
 }
