@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 const field=$('field'),clock=$('clock'),past=[],future=[]
 let cells=landscape('Pair'),model,heat,topDensity,zoom=false,erase=false
-let drag=null,animation=null
+let drag=null,animation=null,appliedCells=cells.slice()
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 function canvas(el){
   const W=el.clientWidth,H=el.clientHeight,d=devicePixelRatio
@@ -31,7 +31,7 @@ function drawField(){
   }
   const dx=(W-48)/320
   cells.forEach((v,j)=>{
-    g.fillStyle=v>0?'#42c9b0':'#ad92ff'
+    g.fillStyle=v>0?'#ffc079':'#ad92ff'
     g.fillRect(34+j*dx,Y(0),dx+.4,Y(v)-Y(0))
   })
   g.setLineDash([5,4])
@@ -55,6 +55,20 @@ function mapImage(){
   g.putImageData(pixels,0,0)
   return img
 }
+function shadePotential(g,X,y,h){
+  appliedCells.forEach((v,j)=>{
+    if(Math.abs(v)<1e-8)return
+    g.fillStyle=v>0?'#ffc07935':'#ad92ff35'
+    g.fillRect(X(j/16-8),y,X((j+1)/16-8)-X(j/16-8)+.25,h)
+  })
+}
+function drawApplied(lo,hi){
+  const {W,H,g}=canvas($('applied')),X=x=>34+(x-lo)*(W-48)/(hi-lo),Y=v=>10+(3-v)*(H-32)/6
+  axis(g,W,H,lo,hi)
+  for(const v of [-3,0,3]){line(g,'#30485b',34,Y(v),W-14,Y(v));g.fillStyle='#b4c7d7';g.fillText(v,8,Y(v)+4)}
+  appliedCells.forEach((v,j)=>{if(Math.abs(v)<1e-8)return;g.fillStyle=v>0?'#ffc079':'#ad92ff';g.fillRect(X(j/16-8),Y(0),X((j+1)/16-8)-X(j/16-8)+.25,Y(v)-Y(0))})
+  g.setLineDash([5,4]);line(g,'#edf4fa',34,Y((+$('p').value)**2/2),W-14,Y((+$('p').value)**2/2));g.setLineDash([])
+}
 function draw(){
   const i=+clock.value,{rho,mass}=model.frames[i]
   $('time').value='t '+(i*.15).toFixed(2)
@@ -66,7 +80,8 @@ function draw(){
   const {W,H,g}=canvas($('density')),lo=zoom?-8:-40,hi=zoom?12:40
   const X=x=>34+(x-lo)*(W-48)/(hi-lo),Y=y=>H-22-(H-34)*y/topDensity
   axis(g,W,H,lo,hi)
-  g.fillStyle='#ffc07910';g.fillRect(X(-8),10,X(12)-X(-8),H-32)
+  shadePotential(g,X,10,H-32)
+  drawApplied(lo,hi)
   g.fillStyle='#b4c7d7';g.fillText('|ψ|²',1,12);g.fillText(topDensity.toFixed(2),1,28)
   const start=768+lo*8,count=(hi-lo)*8
   g.beginPath()
@@ -83,11 +98,12 @@ function pause(){
 }
 function solve(){
   pause();drawField()
-  model=evolve(+$('p').value,+$('s').value,x=>atCell(cells,x),-8,12)
+  appliedCells=cells.slice();clock.value=0
+  model=evolve(+$('p').value,+$('s').value,x=>atCell(appliedCells,x),-8,12)
   topDensity=Math.ceil(20*Math.max(...model.frames.map(f=>Math.max(...f.rho))))/20
   heat=mapImage();draw()
   if(!oscillatorMode)computeLevels()
-  $('status').textContent='Right at t = 36  ·  '+(100*model.frames[240].mass[2]).toFixed(2)+'%'
+  $('status').textContent='Applied potential · press Play · Right at t = 36: '+(100*model.frames[240].mass[2]).toFixed(2)+'%'
 }
 function point(e){
   const box=field.getBoundingClientRect()
@@ -130,7 +146,7 @@ for(const b of document.querySelectorAll('#presets button'))b.onclick=()=>{
 }
 function restore(from,to){
   if(!from.length)return
-  to.push(cells);cells=from.pop();solve()
+  to.push(cells);cells=from.pop();oscillatorMode=false;solve()
 }
 $('undo').onclick=()=>restore(past,future)
 $('redo').onclick=()=>restore(future,past)
@@ -188,14 +204,14 @@ function drawLevels(){
   $('observable').textContent=showDensity?'Show wavefunction':'Show density'
   $('comparison').textContent=ref?
     'Dashed curve · Hermite solution. Exact E = '+((n+.5)*w).toFixed(4)+'. Overlap² = '+(overlap**2).toFixed(6)+'.':
-    (E<0?'Negative energy · bound-state approximation.':'Nonnegative energy · finite-box state.')+' The shaded interval marks the drawing region.'
+    (E<0?'Negative energy · bound-state approximation.':'Nonnegative energy · finite-box state.')+' Shading marks the applied nonzero potential.'
   const {g,W,H}=canvas($('levels')),end=W-76
   const lo=ref?-8:-22,hi=ref?8:26
   const X=z=>34+(z-lo)*(end-34)/(hi-lo)
   const amplitude=Math.max(...v.map(Math.abs))
   const peak=Math.ceil(10*(showDensity?amplitude**2:amplitude))/10
   const Y=y=>H-24-(H-50)*(showDensity?y/peak:(1+y/peak)/2)
-  if(!ref){g.fillStyle='#ffc07915';g.fillRect(X(-8),24,X(12)-X(-8),H-48)}
+  if(!ref)shadePotential(g,X,24,H-48)
   axis(g,end+14,H,lo,hi)
   line(g,'#69839c',34,Y(0),end,Y(0))
   g.fillStyle='#b4c7d7';g.fillText(showDensity?'|ψ|²':'ψ',2,12)
